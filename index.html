@@ -51,14 +51,39 @@
         </div>
       </div>
 
-      <div class="bg-white p-4 rounded-2xl shadow mb-6 grid grid-cols-1 md:grid-cols-4 gap-3">
-        <input type="date" id="filter-date" onchange="renderDashboard()" class="border rounded-xl px-3 py-2 text-sm">
-        <select id="filter-unit" onchange="renderDashboard()" class="border rounded-xl px-3 py-2 text-sm">
-          <option value="">Semua Unit</option>
-          <option>Patroli</option><option>Derek</option><option>Rescue</option><option>Medis</option><option>Humas</option>
-        </select>
-        <input type="text" id="filter-search" oninput="renderDashboard()" placeholder="Cari lokasi / nama..." class="border rounded-xl px-3 py-2 text-sm">
-        <button onclick="loadLaporan()" class="bg-blue-600 text-white rounded-xl px-3 py-2 text-sm font-semibold"><i class="fa-solid fa-rotate mr-1"></i> Refresh</button>
+      <!-- FILTER: Tanggal-Tanggal, Unit, Kategori, Sub Kategori -->
+      <div class="bg-white p-4 rounded-2xl shadow mb-6 grid grid-cols-1 md:grid-cols-5 gap-3">
+        <div>
+          <label class="text-xs font-semibold text-gray-500">Tanggal Awal</label>
+          <input type="date" id="filter-date-start" onchange="renderDashboard()" class="w-full border rounded-xl px-3 py-2 text-sm">
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-gray-500">Tanggal Akhir</label>
+          <input type="date" id="filter-date-end" onchange="renderDashboard()" class="w-full border rounded-xl px-3 py-2 text-sm">
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-gray-500">Unit</label>
+          <select id="filter-unit" onchange="renderDashboard()" class="w-full border rounded-xl px-3 py-2 text-sm">
+            <option value="">Semua Unit</option>
+            <option>Patroli</option><option>Derek</option><option>Rescue</option><option>Medis</option><option>Humas</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-gray-500">Kategori</label>
+          <select id="filter-kategori" onchange="renderDashboard()" class="w-full border rounded-xl px-3 py-2 text-sm">
+            <option value="">Semua Kategori</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs font-semibold text-gray-500">Sub Kategori</label>
+          <select id="filter-subkategori" onchange="renderDashboard()" class="w-full border rounded-xl px-3 py-2 text-sm">
+            <option value="">Semua Sub Kategori</option>
+          </select>
+        </div>
+        <div class="md:col-span-5 flex justify-end">
+          <button onclick="resetFilter()" class="text-sm text-blue-600 font-semibold mr-3"><i class="fa-solid fa-eraser mr-1"></i> Reset Filter</button>
+          <button onclick="loadLaporan()" class="bg-blue-600 text-white rounded-xl px-3 py-2 text-sm font-semibold"><i class="fa-solid fa-rotate mr-1"></i> Refresh</button>
+        </div>
       </div>
 
       <div id="laporan-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
@@ -96,14 +121,26 @@
                 <div id="nama-container">
                   <select id="nama" required class="w-full border rounded-xl px-3 py-2"><option value="">-- Pilih Unit dulu --</option></select>
                 </div>
+                <div class="flex space-x-2 mt-2">
+                  <button type="button" onclick="tambahNama()" class="text-xs bg-green-600 text-white px-3 py-1.5 rounded-lg font-semibold"><i class="fa-solid fa-plus mr-1"></i> Tambah Nama</button>
+                  <button type="button" onclick="editNamaUI()" class="text-xs bg-yellow-500 text-gray-900 px-3 py-1.5 rounded-lg font-semibold"><i class="fa-solid fa-pen mr-1"></i> Edit Nama</button>
+                </div>
               </div>
               <div>
                 <label class="block text-sm font-semibold mb-1">Lokasi</label>
-                <select id="lokasi" required class="w-full border rounded-xl px-3 py-2"><option value="">-- Pilih Lokasi --</option></select>
+                <div class="flex space-x-2">
+                  <select id="lokasi" required class="w-full border rounded-xl px-3 py-2"><option value="">-- Pilih Lokasi --</option></select>
+                  <button type="button" onclick="tambahLokasi()" class="bg-green-600 text-white px-3 rounded-xl text-sm font-bold"><i class="fa-solid fa-plus"></i></button>
+                  <button type="button" onclick="editLokasiUI()" class="bg-yellow-500 text-gray-900 px-3 rounded-xl text-sm font-bold"><i class="fa-solid fa-pen"></i></button>
+                </div>
               </div>
               <div>
                 <label class="block text-sm font-semibold mb-1">Lajur</label>
-                <select id="lajur" required class="w-full border rounded-xl px-3 py-2"><option value="">-- Pilih Lajur --</option></select>
+                <div class="flex space-x-2">
+                  <select id="lajur" required class="w-full border rounded-xl px-3 py-2"><option value="">-- Pilih Lajur --</option></select>
+                  <button type="button" onclick="tambahLajur()" class="bg-green-600 text-white px-3 rounded-xl text-sm font-bold"><i class="fa-solid fa-plus"></i></button>
+                  <button type="button" onclick="editLajurUI()" class="bg-yellow-500 text-gray-900 px-3 rounded-xl text-sm font-bold"><i class="fa-solid fa-pen"></i></button>
+                </div>
               </div>
               <div>
                 <label class="block text-sm font-semibold mb-1">STA (Isi Manual)</label>
@@ -126,13 +163,17 @@
                     <option value="">-- Pilih Kategori --</option>
                   </select>
                   <button type="button" onclick="tambahKategori()" class="bg-green-600 text-white px-3 rounded-xl text-sm font-bold" title="Tambah Kategori"><i class="fa-solid fa-plus"></i></button>
+                  <button type="button" onclick="editKategoriUI()" class="bg-yellow-500 text-gray-900 px-3 rounded-xl text-sm font-bold" title="Edit Kategori"><i class="fa-solid fa-pen"></i></button>
                 </div>
               </div>
               <div class="md:col-span-2">
                 <label class="block text-sm font-semibold mb-1">Sub Kategori <span class="text-xs text-gray-500">(Bisa pilih lebih dari satu)</span></label>
                 <div class="flex justify-between items-center mb-2">
                   <span class="text-xs text-gray-500">Centang sub kategori yang sesuai</span>
-                  <button type="button" onclick="tambahSubKategori()" class="text-xs bg-indigo-600 text-white px-3 py-1.5 rounded-lg font-semibold"><i class="fa-solid fa-plus mr-1"></i> Tambah Sub Kategori</button>
+                  <div class="flex space-x-2">
+                    <button type="button" onclick="tambahSubKategori()" class="text-xs bg-indigo-600 text-white px-3 py-1.5 rounded-lg font-semibold"><i class="fa-solid fa-plus mr-1"></i> Tambah Sub Kategori</button>
+                    <button type="button" onclick="editSubKategoriUI()" class="text-xs bg-yellow-500 text-gray-900 px-3 py-1.5 rounded-lg font-semibold"><i class="fa-solid fa-pen mr-1"></i> Edit Sub Kategori</button>
+                  </div>
                 </div>
                 <div id="subkategori-container" class="border rounded-xl p-3 grid grid-cols-2 md:grid-cols-3 gap-2 bg-gray-50">
                   <span class="text-sm text-gray-400">Pilih Kategori dulu</span>
@@ -191,7 +232,7 @@
   </main>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbzVa8waZai35hZtqPw0a314-gSu77dbJA-MZUHK-tqNPX5drOm06iQ0V3nYI91LyXrpDA/exec'; // Ganti dengan URL deploy terbaru Anda
+    const API_URL = 'https://script.google.com/macros/s/AKfycbzVa8waZai35hZtqPw0a314-gSu77dbJA-MZUHK-tqNPX5drOm06iQ0V3nYI91LyXrpDA/exec'; // Ganti dengan URL deploy terbaru
     let masterData = null;
     let laporanData = [];
     let fotoBase64List = [];
@@ -214,6 +255,7 @@
         const res = await fetch(`${API_URL}?action=master`);
         masterData = await res.json();
         populateMaster();
+        populateFilterOptions();
       } catch (e) {
         console.error('Gagal fetch master', e);
       }
@@ -222,12 +264,37 @@
     function populateMaster() {
       const lok = document.getElementById('lokasi');
       const laj = document.getElementById('lajur');
-      lok.innerHTML = '<option value="">-- Pilih Lokasi --</option>';
-      laj.innerHTML = '<option value="">-- Pilih Lajur --</option>';
-      masterData.lokasi.forEach(l => lok.innerHTML += `<option>${l}</option>`);
-      masterData.lajur.forEach(l => laj.innerHTML += `<option>${l}</option>`);
+      lok.innerHTML = '<option value="">-- Pilih Lokasi --</option>' + masterData.lokasi.map(l => `<option>${l}</option>`).join('');
+      laj.innerHTML = '<option value="">-- Pilih Lajur --</option>' + masterData.lajur.map(l => `<option>${l}</option>`).join('');
     }
 
+    function populateFilterOptions() {
+      // Kategori & Sub Kategori untuk filter dashboard
+      const unitFilter = document.getElementById('filter-unit').value;
+      const katFilter = document.getElementById('filter-kategori');
+      const subFilter = document.getElementById('filter-subkategori');
+
+      const katSet = new Set();
+      const subSet = new Set();
+
+      Object.keys(masterData.kategori).forEach(u => {
+        if (!unitFilter || u === unitFilter) {
+          masterData.kategori[u].forEach(k => katSet.add(k));
+          Object.values(masterData.subKategori[u] || {}).forEach(arr => arr.forEach(s => subSet.add(s)));
+        }
+      });
+
+      const prevKat = katFilter.value;
+      const prevSub = subFilter.value;
+
+      katFilter.innerHTML = '<option value="">Semua Kategori</option>' + Array.from(katSet).sort().map(k => `<option>${k}</option>`).join('');
+      subFilter.innerHTML = '<option value="">Semua Sub Kategori</option>' + Array.from(subSet).sort().map(s => `<option>${s}</option>`).join('');
+
+      if (prevKat) katFilter.value = prevKat;
+      if (prevSub) subFilter.value = prevSub;
+    }
+
+    // ============ FORM LOGIC ============
     function onUnitChange() {
       const unit = document.getElementById('unit').value;
       const namaContainer = document.getElementById('nama-container');
@@ -243,7 +310,7 @@
         return;
       }
 
-      const names = masterData.units[unit];
+      const names = masterData.units[unit] || [];
       if (unit === 'Patroli') {
         namaContainer.innerHTML = `
           <div class="grid grid-cols-2 gap-2">
@@ -256,7 +323,6 @@
 
       const kats = masterData.kategori[unit] || [];
       if (kats.length === 0) {
-        // Jika kategori kosong, tambahkan default "Umum"
         katSelect.innerHTML += `<option>Umum</option>`;
       } else {
         kats.forEach(k => katSelect.innerHTML += `<option>${k}</option>`);
@@ -275,7 +341,6 @@
       }
 
       let subs = masterData.subKategori[unit]?.[kat] || [];
-      // Gabungkan dengan defaultSubKategori agar selalu muncul
       const defaults = masterData.defaultSubKategori || [];
       const merged = Array.from(new Set([...subs, ...defaults]));
 
@@ -293,83 +358,164 @@
       });
     }
 
-    // Tambah Kategori Baru via SweetAlert
+    // ============ TAMBAH / EDIT MASTER VIA SWEETALERT ============
+    async function postAction(payload) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        body: JSON.stringify(payload),
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' }
+      });
+      return res.json();
+    }
+
     async function tambahKategori() {
       const unit = document.getElementById('unit').value;
       if (!unit) return Swal.fire('Pilih Unit dulu', 'Silakan pilih unit sebelum menambah kategori', 'warning');
-
-      const { value: newKat } = await Swal.fire({
-        title: 'Tambah Kategori Baru',
-        input: 'text',
-        inputPlaceholder: 'Nama kategori baru',
-        showCancelButton: true,
-        confirmButtonText: 'Simpan'
-      });
+      const { value: newKat } = await Swal.fire({ title: 'Tambah Kategori Baru', input: 'text', inputPlaceholder: 'Nama kategori baru', showCancelButton: true, confirmButtonText: 'Simpan' });
       if (!newKat) return;
-
       Swal.showLoading();
-      try {
-        const res = await fetch(API_URL, {
-          method: 'POST',
-          body: JSON.stringify({ action: 'addKategori', unit, kategori: newKat }),
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' }
-        });
-        const result = await res.json();
-        if (result.success) {
-          Swal.fire('Berhasil', 'Kategori ditambahkan', 'success');
-          await fetchMaster();
-          onUnitChange();
-          document.getElementById('kategori').value = newKat;
-          onKategoriChange();
-        } else {
-          Swal.fire('Gagal', result.message, 'error');
-        }
-      } catch (e) {
-        Swal.fire('Error', 'Gagal menghubungi server', 'error');
-      }
+      const result = await postAction({ action: 'addKategori', unit, kategori: newKat });
+      if (result.success) {
+        await fetchMaster();
+        onUnitChange();
+        document.getElementById('kategori').value = newKat;
+        onKategoriChange();
+        Swal.fire('Berhasil', 'Kategori ditambahkan', 'success');
+      } else Swal.fire('Gagal', result.message, 'error');
     }
 
-    // Tambah Sub Kategori Baru
+    async function editKategoriUI() {
+      const unit = document.getElementById('unit').value;
+      const oldKat = document.getElementById('kategori').value;
+      if (!unit || !oldKat) return Swal.fire('Lengkapi dulu', 'Pilih Unit dan Kategori terlebih dahulu', 'warning');
+      const { value: newKat } = await Swal.fire({ title: 'Edit Kategori', input: 'text', inputValue: oldKat, showCancelButton: true, confirmButtonText: 'Simpan' });
+      if (!newKat || newKat === oldKat) return;
+      Swal.showLoading();
+      const result = await postAction({ action: 'editKategori', unit, oldKat, newKat });
+      if (result.success) {
+        await fetchMaster();
+        onUnitChange();
+        Swal.fire('Berhasil', 'Kategori diubah', 'success');
+      } else Swal.fire('Gagal', result.message, 'error');
+    }
+
     async function tambahSubKategori() {
       const unit = document.getElementById('unit').value;
       const kategori = document.getElementById('kategori').value;
       if (!unit || !kategori) return Swal.fire('Lengkapi dulu', 'Pilih Unit dan Kategori terlebih dahulu', 'warning');
-
-      const { value: newSub } = await Swal.fire({
-        title: 'Tambah Sub Kategori',
-        input: 'text',
-        inputPlaceholder: 'Nama sub kategori baru',
-        showCancelButton: true,
-        confirmButtonText: 'Simpan'
-      });
+      const { value: newSub } = await Swal.fire({ title: 'Tambah Sub Kategori', input: 'text', inputPlaceholder: 'Nama sub kategori baru', showCancelButton: true, confirmButtonText: 'Simpan' });
       if (!newSub) return;
-
       Swal.showLoading();
-      try {
-        const res = await fetch(API_URL, {
-          method: 'POST',
-          body: JSON.stringify({ action: 'addSubKategori', unit, kategori, subKategori: newSub }),
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' }
-        });
-        const result = await res.json();
-        if (result.success) {
-          Swal.fire('Berhasil', 'Sub Kategori ditambahkan', 'success');
-          await fetchMaster();
-          onKategoriChange();
-        } else {
-          Swal.fire('Gagal', result.message, 'error');
-        }
-      } catch (e) {
-        Swal.fire('Error', 'Gagal menghubungi server', 'error');
-      }
+      const result = await postAction({ action: 'addSubKategori', unit, kategori, subKategori: newSub });
+      if (result.success) {
+        await fetchMaster();
+        onKategoriChange();
+        Swal.fire('Berhasil', 'Sub Kategori ditambahkan', 'success');
+      } else Swal.fire('Gagal', result.message, 'error');
     }
 
+    async function editSubKategoriUI() {
+      const unit = document.getElementById('unit').value;
+      const kategori = document.getElementById('kategori').value;
+      if (!unit || !kategori) return Swal.fire('Lengkapi dulu', 'Pilih Unit dan Kategori terlebih dahulu', 'warning');
+      const checked = document.querySelector('input[name="subkat"]:checked');
+      const oldSub = checked ? checked.value : null;
+      if (!oldSub) return Swal.fire('Pilih Sub Kategori', 'Centang salah satu sub kategori yang ingin diedit', 'warning');
+      const { value: newSub } = await Swal.fire({ title: 'Edit Sub Kategori', input: 'text', inputValue: oldSub, showCancelButton: true, confirmButtonText: 'Simpan' });
+      if (!newSub || newSub === oldSub) return;
+      Swal.showLoading();
+      const result = await postAction({ action: 'editSubKategori', unit, kategori, oldSub, newSub });
+      if (result.success) {
+        await fetchMaster();
+        onKategoriChange();
+        Swal.fire('Berhasil', 'Sub Kategori diubah', 'success');
+      } else Swal.fire('Gagal', result.message, 'error');
+    }
+
+    async function tambahNama() {
+      const unit = document.getElementById('unit').value;
+      if (!unit) return Swal.fire('Pilih Unit dulu', 'Silakan pilih unit sebelum menambah nama', 'warning');
+      const { value: newNama } = await Swal.fire({ title: 'Tambah Nama Personel', input: 'text', inputPlaceholder: 'Nama baru', showCancelButton: true, confirmButtonText: 'Simpan' });
+      if (!newNama) return;
+      Swal.showLoading();
+      const result = await postAction({ action: 'addNama', unit, nama: newNama });
+      if (result.success) {
+        await fetchMaster();
+        onUnitChange();
+        Swal.fire('Berhasil', 'Nama ditambahkan', 'success');
+      } else Swal.fire('Gagal', result.message, 'error');
+    }
+
+    async function editNamaUI() {
+      const unit = document.getElementById('unit').value;
+      if (!unit) return Swal.fire('Pilih Unit dulu', 'Pilih unit terlebih dahulu', 'warning');
+      const oldNama = unit === 'Patroli' ? document.getElementById('nama1').value : document.getElementById('nama').value;
+      if (!oldNama) return Swal.fire('Pilih Nama', 'Pilih nama yang ingin diedit terlebih dahulu', 'warning');
+      const { value: newNama } = await Swal.fire({ title: 'Edit Nama Personel', input: 'text', inputValue: oldNama, showCancelButton: true, confirmButtonText: 'Simpan' });
+      if (!newNama || newNama === oldNama) return;
+      Swal.showLoading();
+      const result = await postAction({ action: 'editNama', unit, oldNama, newNama });
+      if (result.success) {
+        await fetchMaster();
+        onUnitChange();
+        Swal.fire('Berhasil', 'Nama diubah', 'success');
+      } else Swal.fire('Gagal', result.message, 'error');
+    }
+
+    async function tambahLokasi() {
+      const { value: newLok } = await Swal.fire({ title: 'Tambah Lokasi', input: 'text', inputPlaceholder: 'Nama lokasi baru', showCancelButton: true, confirmButtonText: 'Simpan' });
+      if (!newLok) return;
+      Swal.showLoading();
+      const result = await postAction({ action: 'addLokasi', lokasi: newLok });
+      if (result.success) {
+        await fetchMaster();
+        Swal.fire('Berhasil', 'Lokasi ditambahkan', 'success');
+      } else Swal.fire('Gagal', result.message, 'error');
+    }
+
+    async function editLokasiUI() {
+      const oldLok = document.getElementById('lokasi').value;
+      if (!oldLok) return Swal.fire('Pilih Lokasi', 'Pilih lokasi yang ingin diedit terlebih dahulu', 'warning');
+      const { value: newLok } = await Swal.fire({ title: 'Edit Lokasi', input: 'text', inputValue: oldLok, showCancelButton: true, confirmButtonText: 'Simpan' });
+      if (!newLok || newLok === oldLok) return;
+      Swal.showLoading();
+      const result = await postAction({ action: 'editLokasi', oldLokasi: oldLok, newLokasi: newLok });
+      if (result.success) {
+        await fetchMaster();
+        Swal.fire('Berhasil', 'Lokasi diubah', 'success');
+      } else Swal.fire('Gagal', result.message, 'error');
+    }
+
+    async function tambahLajur() {
+      const { value: newLajur } = await Swal.fire({ title: 'Tambah Lajur', input: 'text', inputPlaceholder: 'Nama lajur baru', showCancelButton: true, confirmButtonText: 'Simpan' });
+      if (!newLajur) return;
+      Swal.showLoading();
+      const result = await postAction({ action: 'addLajur', lajur: newLajur });
+      if (result.success) {
+        await fetchMaster();
+        Swal.fire('Berhasil', 'Lajur ditambahkan', 'success');
+      } else Swal.fire('Gagal', result.message, 'error');
+    }
+
+    async function editLajurUI() {
+      const oldLajur = document.getElementById('lajur').value;
+      if (!oldLajur) return Swal.fire('Pilih Lajur', 'Pilih lajur yang ingin diedit terlebih dahulu', 'warning');
+      const { value: newLajur } = await Swal.fire({ title: 'Edit Lajur', input: 'text', inputValue: oldLajur, showCancelButton: true, confirmButtonText: 'Simpan' });
+      if (!newLajur || newLajur === oldLajur) return;
+      Swal.showLoading();
+      const result = await postAction({ action: 'editLajur', oldLajur, newLajur });
+      if (result.success) {
+        await fetchMaster();
+        Swal.fire('Berhasil', 'Lajur diubah', 'success');
+      } else Swal.fire('Gagal', result.message, 'error');
+    }
+
+    // ============ FOTO ============
     function handleFoto(input) {
       const files = Array.from(input.files).slice(0, 2);
       fotoBase64List = [];
       const preview = document.getElementById('foto-preview');
       preview.innerHTML = '';
-
       files.forEach((file, idx) => {
         const reader = new FileReader();
         reader.onload = function(e) {
@@ -391,6 +537,7 @@
       });
     }
 
+    // ============ SUBMIT ============
     async function submitForm(e) {
       e.preventDefault();
       const btn = document.getElementById('submitBtn');
@@ -433,20 +580,13 @@
       };
 
       try {
-        const res = await fetch(API_URL, {
-          method: 'POST',
-          body: JSON.stringify({ action: 'submit', payload }),
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' }
-        });
-        const result = await res.json();
+        const result = await postAction({ action: 'submit', payload });
         if (result.success) {
           Swal.fire('Berhasil!', 'Laporan berhasil disimpan.', 'success');
           resetForm();
           switchTab('dashboard');
           loadLaporan();
-        } else {
-          Swal.fire('Gagal', result.message, 'error');
-        }
+        } else Swal.fire('Gagal', result.message, 'error');
       } catch (err) {
         Swal.fire('Gagal', 'Terjadi kesalahan saat mengirim laporan.', 'error');
       } finally {
@@ -463,6 +603,7 @@
       fotoBase64List = [];
     }
 
+    // ============ DASHBOARD ============
     async function loadLaporan() {
       try {
         const res = await fetch(`${API_URL}?action=list`);
@@ -471,19 +612,32 @@
       } catch (e) { console.error(e); }
     }
 
+    function resetFilter() {
+      document.getElementById('filter-date-start').value = '';
+      document.getElementById('filter-date-end').value = '';
+      document.getElementById('filter-unit').value = '';
+      document.getElementById('filter-kategori').value = '';
+      document.getElementById('filter-subkategori').value = '';
+      populateFilterOptions();
+      renderDashboard();
+    }
+
     function renderDashboard() {
-      const dateFilter = document.getElementById('filter-date').value;
+      const dateStart = document.getElementById('filter-date-start').value;
+      const dateEnd = document.getElementById('filter-date-end').value;
       const unitFilter = document.getElementById('filter-unit').value;
-      const search = document.getElementById('filter-search').value.toLowerCase();
+      const katFilter = document.getElementById('filter-kategori').value;
+      const subFilter = document.getElementById('filter-subkategori').value;
+
+      populateFilterOptions();
 
       let filtered = laporanData.filter(item => {
-        const matchDate = !dateFilter || item.tanggal === dateFilter;
+        const matchStart = !dateStart || item.tanggal >= dateStart;
+        const matchEnd = !dateEnd || item.tanggal <= dateEnd;
         const matchUnit = !unitFilter || item.unit === unitFilter;
-        const matchSearch = !search || (item.lokasi && item.lokasi.toLowerCase().includes(search)) ||
-          (item.namaPatroli && item.namaPatroli.toLowerCase().includes(search)) ||
-          (item.namaDerek && item.namaDerek.toLowerCase().includes(search)) ||
-          (item.namaRescue && item.namaRescue.toLowerCase().includes(search));
-        return matchDate && matchUnit && matchSearch;
+        const matchKat = !katFilter || (item.kategori && item.kategori.split(',').map(s => s.trim()).includes(katFilter));
+        const matchSub = !subFilter || (item.subKategori && item.subKategori.split(',').map(s => s.trim()).includes(subFilter));
+        return matchStart && matchEnd && matchUnit && matchKat && matchSub;
       });
 
       document.getElementById('stat-total').innerText = filtered.length;
@@ -500,7 +654,7 @@
         return;
       }
 
-      filtered.reverse().forEach(item => {
+      filtered.slice().reverse().forEach(item => {
         const nama = item.namaPatroli || item.namaDerek || item.namaRescue || item.namaMedis || item.namaHumas || '-';
         const fotoArr = item.foto ? item.foto.split(', ') : [];
         const fotoHtml = fotoArr.map(url => `<a href="${url}" target="_blank"><img src="${url.replace('/view','/thumbnail?sz=w400')}" class="w-16 h-16 object-cover rounded-lg border shadow-sm"></a>`).join('');
@@ -511,6 +665,7 @@
               <span class="text-xs text-gray-500">${item.tanggal} • ${item.shift}</span>
             </div>
             <h4 class="font-bold text-gray-800 text-lg">${item.kategori || '-'}</h4>
+            <p class="text-xs text-gray-500 mb-1">${item.subKategori || ''}</p>
             <p class="text-sm text-gray-600 mb-1"><i class="fa-solid fa-user mr-1 text-gray-400"></i> ${nama}</p>
             <p class="text-sm text-gray-600 mb-1"><i class="fa-solid fa-location-dot mr-1 text-gray-400"></i> ${item.lokasi} (${item.lajur}) • STA: ${item.sta}</p>
             <p class="text-sm text-gray-700 mt-2 bg-gray-50 p-2 rounded-lg">${item.keterangan}</p>
