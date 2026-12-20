@@ -194,11 +194,22 @@
           <div>
             <div class="section-header mb-2">B. Uraian Aktivitas</div>
             <div class="grid grid-cols-2 gap-2.5">
+              <!-- 3 WAKTU -->
               <div>
-                <label class="block text-[11px] font-bold uppercase mb-1">Waktu</label>
-                <input type="time" id="waktu" required class="w-full">
+                <label class="block text-[11px] font-bold uppercase mb-1">Waktu Terima Info</label>
+                <input type="time" id="waktuTerima" required class="w-full">
               </div>
               <div>
+                <label class="block text-[11px] font-bold uppercase mb-1">Waktu Tiba</label>
+                <input type="time" id="waktuTiba" required class="w-full">
+              </div>
+              <div class="col-span-2 md:col-span-1">
+                <label class="block text-[11px] font-bold uppercase mb-1">Waktu Selesai</label>
+                <input type="time" id="waktuSelesai" required class="w-full">
+              </div>
+
+              <!-- KATEGORI -->
+              <div class="col-span-2 md:col-span-1">
                 <label class="block text-[11px] font-bold uppercase mb-1">Kategori</label>
                 <div class="flex gap-1">
                   <select id="kategori" onchange="onKategoriChange()" required class="w-full text-sm">
@@ -208,6 +219,7 @@
                   <button type="button" onclick="editMasterUI('kategori')" class="bg-[#F4D03F] text-black px-2 font-bold bauhaus-btn text-sm"><i class="fa-solid fa-pen"></i></button>
                 </div>
               </div>
+
               <div class="col-span-2">
                 <div class="flex justify-between items-center mb-1.5">
                   <label class="text-[11px] font-bold uppercase">Sub Kategori <span class="text-[10px] font-normal">(Multi Pilih)</span></label>
@@ -232,31 +244,23 @@
             </div>
           </div>
 
-          <!-- C. KHUSUS DEREK -->
+          <!-- C. KHUSUS DEREK (TANPA WAKTU TIBA & SELESAI) -->
           <div id="derek-section" class="hidden">
             <div class="section-header mb-2" style="background:#E74C3C; color:#FFF;">C. Khusus Unit Derek</div>
             <div class="grid grid-cols-2 gap-2.5">
-              <div>
-                <label class="block text-[11px] font-bold uppercase mb-1">Derek Digunakan</label>
+              <div class="col-span-2">
+                <label class="block text-[11px] font-bold uppercase mb-1">Derek Yang Digunakan</label>
                 <select id="derekJenis" class="w-full">
                   <option value="">-- Pilih --</option>
                   <option>Kecil</option><option>Besar</option>
                 </select>
               </div>
               <div>
-                <label class="block text-[11px] font-bold uppercase mb-1">Waktu Tiba</label>
-                <input type="time" id="derekTiba" class="w-full">
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold uppercase mb-1">Waktu Selesai</label>
-                <input type="time" id="derekSelesai" class="w-full">
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold uppercase mb-1">KM Awal</label>
+                <label class="block text-[11px] font-bold uppercase mb-1">KM Awal Saat Keluar</label>
                 <input type="number" id="derekKmAwal" class="w-full">
               </div>
-              <div class="col-span-2">
-                <label class="block text-[11px] font-bold uppercase mb-1">KM Akhir</label>
+              <div>
+                <label class="block text-[11px] font-bold uppercase mb-1">KM Akhir Saat Selesai</label>
                 <input type="number" id="derekKmAkhir" class="w-full">
               </div>
             </div>
@@ -274,7 +278,7 @@
     </section>
   </main>
 
-  <!-- FLOATING BUTTON DIPERBESAR -->
+  <!-- FLOATING BUTTON -->
   <button onclick="switchTab('form')" id="fab-btn" class="fab rounded-full flex items-center justify-center text-2xl font-bold" title="Isi Laporan">
     <i class="fa-solid fa-plus"></i>
   </button>
@@ -288,7 +292,6 @@
     // ============ JAM & TANGGAL GMT+8 ============
     function getTodayGMT8() {
       const now = new Date();
-      // Waktu GMT+8 (WITA)
       const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
       const gmt8 = new Date(utc + (8 * 3600000));
       return gmt8.toISOString().split('T')[0];
@@ -305,16 +308,13 @@
 
       const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
       const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-      const dayName = days[gmt8.getDay()];
-      const dateStr = `${dayName}, ${gmt8.getDate()} ${months[gmt8.getMonth()]} ${gmt8.getFullYear()}`;
-      document.getElementById('today-date').innerText = dateStr;
+      document.getElementById('today-date').innerText = `${days[gmt8.getDay()]}, ${gmt8.getDate()} ${months[gmt8.getMonth()]} ${gmt8.getFullYear()}`;
     }
 
     window.onload = async () => {
       updateClock();
       setInterval(updateClock, 1000);
 
-      // Set default tanggal hari ini (GMT+8) untuk form dan filter
       const todayStr = getTodayGMT8();
       document.getElementById('tanggal').value = todayStr;
       document.getElementById('filter-date-start').value = todayStr;
@@ -360,7 +360,6 @@
     }
 
     // ============ FILTER DASHBOARD ============
-    // Unit filter: gabungkan semua unit "Patroli XX" menjadi 1 opsi "Patroli"
     function populateFilterUnits() {
       const unitFilter = document.getElementById('filter-unit');
       const prev = unitFilter.value;
@@ -394,9 +393,7 @@
         : (masterData.units || []);
 
       unitsToScan.forEach(u => {
-        (masterData.kategori[u] || []).forEach(k => {
-          if (!katList.includes(k)) katList.push(k);
-        });
+        (masterData.kategori[u] || []).forEach(k => { if (!katList.includes(k)) katList.push(k); });
         const sm = masterData.subKategori[u] || {};
         Object.keys(sm).forEach(k => {
           if (!subMap[k]) subMap[k] = new Set();
@@ -409,7 +406,6 @@
 
       katFilter.innerHTML = '<option value="">Semua</option>' + katList.map(k => `<option value="${k}">${k}</option>`).join('');
 
-      // Sub kategori mengikuti kategori yang dipilih; jika belum pilih kategori, tampilkan semua sub yang tersedia
       const selectedKat = prevKat && katList.includes(prevKat) ? prevKat : '';
       let subList = [];
       if (selectedKat) {
@@ -606,15 +602,15 @@
         lokasi: document.getElementById('lokasi').value,
         lajur: document.getElementById('lajur').value,
         sta: document.getElementById('sta').value,
-        waktu: document.getElementById('waktu').value,
+        waktuTerima: document.getElementById('waktuTerima').value,
+        waktuTiba: document.getElementById('waktuTiba').value,
+        waktuSelesai: document.getElementById('waktuSelesai').value,
         kategori: document.getElementById('kategori').value,
         subKategori,
         keterangan: document.getElementById('keterangan').value,
         fotos: fotoBase64List,
         derekDetail: unit.toLowerCase().includes('derek') ? {
           jenis: document.getElementById('derekJenis').value,
-          tiba: document.getElementById('derekTiba').value,
-          selesai: document.getElementById('derekSelesai').value,
           kmAwal: document.getElementById('derekKmAwal').value,
           kmAkhir: document.getElementById('derekKmAkhir').value
         } : null
@@ -623,7 +619,7 @@
       try {
         const result = await postAction({ action: 'submit', payload });
         if (result.success) {
-          Swal.fire('Berhasil!', 'Laporan disimpan.', 'success');
+          Swal.fire('Berhasil!', `Laporan disimpan. Durasi: ${result.durasi || '-'}`, 'success');
           resetForm();
           switchTab('dashboard');
           loadLaporan();
@@ -687,7 +683,6 @@
         const matchStart = !dateStart || item.tanggal >= dateStart;
         const matchEnd = !dateEnd || item.tanggal <= dateEnd;
 
-        // Khusus filter Patroli: cocokkan semua unit yang mengandung "patroli"
         let matchUnit = true;
         if (unitFilter) {
           if (unitFilter === 'Patroli') matchUnit = (item.unit || '').toLowerCase().includes('patroli');
@@ -726,6 +721,21 @@
             <p class="text-xs font-semibold text-[#2980B9] mb-1">${item.subKategori || ''}</p>
             <p class="text-sm text-gray-700 mb-0.5"><i class="fa-solid fa-user mr-1 text-gray-500"></i> ${item.nama || '-'}</p>
             <p class="text-sm text-gray-700 mb-1"><i class="fa-solid fa-location-dot mr-1 text-gray-500"></i> ${item.lokasi} (${item.lajur}) • STA: ${item.sta}</p>
+            
+            <!-- INFO WAKTU & DURASI -->
+            <div class="grid grid-cols-3 gap-1 my-1.5 bg-[#F4F1EA] p-1.5 border border-black text-[11px] font-semibold">
+              <div><span class="block text-[9px] uppercase text-gray-500">Terima</span>${item.waktuTerima || '-'}</div>
+              <div><span class="block text-[9px] uppercase text-gray-500">Tiba</span>${item.waktuTiba || '-'}</div>
+              <div><span class="block text-[9px] uppercase text-gray-500">Selesai</span>${item.waktuSelesai || '-'}</div>
+            </div>
+
+            <!-- BADGE RESPONSE TIME / DURASI -->
+            <div class="mb-1.5">
+              <span class="inline-block bg-[#1A1A1A] text-[#F4D03F] text-xs font-bold px-2 py-1 border border-black">
+                <i class="fa-regular fa-clock mr-1"></i> DURASI: ${item.durasiTeks || '-'}
+              </span>
+            </div>
+
             <p class="text-sm text-gray-800 mt-1.5 bg-[#F4F1EA] p-2 border border-black">${item.keterangan}</p>
             ${fotoHtml ? `<div class="flex space-x-2 mt-2">${fotoHtml}</div>` : ''}
           </div>`;
