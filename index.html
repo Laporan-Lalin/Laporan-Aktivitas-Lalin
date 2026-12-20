@@ -250,17 +250,32 @@
       document.getElementById('btn-form').className = tab === 'form' ? 'px-4 py-2 rounded-lg bg-white/20 text-sm font-semibold' : 'px-4 py-2 rounded-lg bg-yellow-500 hover:bg-yellow-400 text-gray-900 text-sm font-bold';
     }
 
-    async function fetchMaster() {
-      try {
-        const res = await fetch(`${API_URL}?action=master`);
-        masterData = await res.json();
-        populateStaticDropdowns();
-        populateFilterOptions();
-      } catch (e) {
-        console.error('Gagal fetch master', e);
-        Swal.fire('Error', 'Gagal memuat data master dari Sheet', 'error');
-      }
+   async function fetchMaster() {
+  try {
+    const res = await fetch(`${API_URL}?action=master`);
+    const text = await res.text();
+    let json;
+    try {
+      json = JSON.parse(text);
+    } catch (e) {
+      console.error('Respon bukan JSON:', text.substring(0, 300));
+      throw new Error('Respon server bukan JSON (kemungkinan URL salah atau belum deploy ulang)');
     }
+    if (!json.success) {
+      throw new Error(json.error || json.message || 'Error dari server');
+    }
+    masterData = json.data;
+    populateStaticDropdowns();
+    populateFilterOptions();
+  } catch (e) {
+    console.error('Gagal fetch master:', e);
+    Swal.fire({
+      icon: 'error',
+      title: 'Gagal Memuat Master',
+      html: `<div class="text-left text-xs"><b>Pesan:</b> ${e.message}<br><br><b>Solusi:</b><br>1. Pastikan URL Web App di <code>API_URL</code> adalah URL <b>/exec</b> terbaru setelah Deploy Ulang.<br>2. Buka URL <code>?action=master</code> di tab baru untuk melihat respon asli.</div>`
+    });
+  }
+}
 
     function populateStaticDropdowns() {
       const lok = document.getElementById('lokasi');
@@ -543,12 +558,22 @@
 
     // ============ DASHBOARD ============
     async function loadLaporan() {
-      try {
-        const res = await fetch(`${API_URL}?action=list`);
-        laporanData = await res.json();
-        renderDashboard();
-      } catch (e) { console.error(e); }
+  try {
+    const res = await fetch(`${API_URL}?action=list`);
+    const json = await res.json();
+    if (json.success) {
+      laporanData = json.data || [];
+    } else {
+      console.error(json);
+      laporanData = [];
     }
+    renderDashboard();
+  } catch (e) {
+    console.error('Gagal load laporan:', e);
+    laporanData = [];
+    renderDashboard();
+  }
+}
 
     function resetFilter() {
       document.getElementById('filter-date-start').value = '';
