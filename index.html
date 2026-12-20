@@ -5,47 +5,34 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Laporan Aktivitas Layanan Lalu Lintas Jalan Tol</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <style>
-    :root {
-      --bauhaus-yellow: #F4D03F;
-      --bauhaus-red: #E74C3C;
-      --bauhaus-blue: #2980B9;
-      --bauhaus-black: #1A1A1A;
-      --bauhaus-bg: #F4F1EA;
-    }
-    body {
-      font-family: 'Space Grotesk', 'Inter', sans-serif;
-      background-color: var(--bauhaus-bg);
-      color: var(--bauhaus-black);
-    }
+    body { font-family: 'Space Grotesk', sans-serif; background-color: #F4F1EA; color: #1A1A1A; }
     .bauhaus-border { border: 2px solid #1A1A1A; }
     .bauhaus-shadow { box-shadow: 4px 4px 0px 0px #1A1A1A; }
-    .bauhaus-shadow-sm { box-shadow: 2px 2px 0px 0px #1A1A1A; }
-    .bauhaus-card { background: #FFFFFF; border: 2px solid #1A1A1A; box-shadow: 4px 4px 0px 0px #1A1A1A; }
     .bauhaus-btn { border: 2px solid #1A1A1A; box-shadow: 3px 3px 0px 0px #1A1A1A; transition: all 0.1s; }
     .bauhaus-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0px 0px #1A1A1A; }
     .fab {
-      position: fixed; bottom: 20px; right: 20px; z-index: 50;
-      background: var(--bauhaus-yellow); color: #1A1A1A;
+      position: fixed; bottom: 18px; right: 18px; z-index: 50;
+      background: #F4D03F; color: #1A1A1A;
       border: 3px solid #1A1A1A; box-shadow: 5px 5px 0px 0px #1A1A1A;
     }
     input, select, textarea {
       border: 2px solid #1A1A1A !important;
       border-radius: 4px !important;
       background: #FFF !important;
-      font-size: 0.875rem;
-      padding: 0.45rem 0.6rem;
+      font-size: 0.85rem;
+      padding: 0.4rem 0.55rem;
     }
     input:focus, select:focus, textarea:focus {
       outline: none; background: #FFFDF0 !important;
       box-shadow: 2px 2px 0px 0px #2980B9;
     }
     .section-header {
-      background: #1A1A1A; color: #F4D03F; padding: 6px 12px;
-      font-weight: 700; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.05em;
+      background: #1A1A1A; color: #F4D03F; padding: 5px 10px;
+      font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em;
     }
   </style>
 </head>
@@ -53,147 +40,147 @@
 
   <!-- NAVBAR BAUHAUS -->
   <nav class="bg-[#1A1A1A] text-white sticky top-0 z-40 border-b-4 border-[#F4D03F]">
-    <div class="max-w-6xl mx-auto px-3 py-2.5 flex justify-between items-center">
+    <div class="max-w-6xl mx-auto px-3 py-2 flex justify-between items-center">
       <div class="flex items-center space-x-2">
-        <div class="w-8 h-8 bg-[#E74C3C] flex items-center justify-center border-2 border-white">
-          <i class="fa-solid fa-road text-white text-sm"></i>
+        <div class="w-7 h-7 bg-[#E74C3C] flex items-center justify-center border-2 border-white">
+          <i class="fa-solid fa-road text-white text-xs"></i>
         </div>
         <div class="leading-tight">
-          <span class="font-bold text-xs md:text-base tracking-wide block">LAPORAN AKTIVITAS</span>
-          <span class="text-[10px] md:text-xs text-[#F4D03F] font-semibold">LAYANAN LALU LINTAS JALAN TOL</span>
+          <span class="font-bold text-[11px] md:text-sm tracking-wide block">LAPORAN AKTIVITAS</span>
+          <span class="text-[9px] md:text-[11px] text-[#F4D03F] font-semibold">LAYANAN LALU LINTAS JALAN TOL</span>
         </div>
       </div>
       <div class="hidden md:flex space-x-2">
-        <button onclick="switchTab('dashboard')" id="btn-dashboard" class="px-3 py-1.5 text-xs font-bold bg-white text-black bauhaus-btn">DASHBOARD</button>
-        <button onclick="switchTab('form')" id="btn-form" class="px-3 py-1.5 text-xs font-bold bg-[#F4D03F] text-black bauhaus-btn">ISI LAPORAN</button>
+        <button onclick="switchTab('dashboard')" id="btn-dashboard" class="px-3 py-1 text-xs font-bold bg-white text-black bauhaus-btn">DASHBOARD</button>
+        <button onclick="switchTab('form')" id="btn-form" class="px-3 py-1 text-xs font-bold bg-[#F4D03F] text-black bauhaus-btn">ISI LAPORAN</button>
       </div>
     </div>
   </nav>
 
-  <main class="max-w-6xl mx-auto p-3 md:p-4">
+  <main class="max-w-6xl mx-auto p-2.5 md:p-4">
 
     <!-- DASHBOARD -->
     <section id="view-dashboard" class="hidden">
-      <!-- STATISTIK: 2 KOTAK BERDAMPINGAN (UNIT TERBANYAK DIHAPUS) -->
-      <div class="grid grid-cols-2 gap-2.5 mb-3">
-        <div class="bg-[#2980B9] text-white p-3 border-2 border-black shadow-[3px_3px_0px_0px_#1A1A1A] flex items-center justify-between">
+      <!-- STATISTIK: 2 KOTAK BERDAMPINGAN -->
+      <div class="grid grid-cols-2 gap-2 mb-2.5">
+        <div class="bg-[#2980B9] text-white p-2.5 border-2 border-black shadow-[3px_3px_0px_0px_#1A1A1A] flex items-center justify-between">
           <div>
-            <p class="text-[10px] uppercase font-bold opacity-80">Total Laporan</p>
-            <p id="stat-total" class="text-2xl font-bold leading-none mt-1">0</p>
+            <p class="text-[9px] uppercase font-bold opacity-80">Total Laporan</p>
+            <p id="stat-total" class="text-xl font-bold leading-none mt-0.5">0</p>
           </div>
-          <i class="fa-solid fa-list-check text-2xl opacity-70"></i>
+          <i class="fa-solid fa-list-check text-xl opacity-70"></i>
         </div>
-        <div class="bg-[#E74C3C] text-white p-3 border-2 border-black shadow-[3px_3px_0px_0px_#1A1A1A] flex items-center justify-between">
+        <div class="bg-[#E74C3C] text-white p-2.5 border-2 border-black shadow-[3px_3px_0px_0px_#1A1A1A] flex items-center justify-between">
           <div>
-            <p class="text-[10px] uppercase font-bold opacity-80">Laporan Hari Ini</p>
-            <p id="stat-today" class="text-2xl font-bold leading-none mt-1">0</p>
+            <p class="text-[9px] uppercase font-bold opacity-80">Laporan Hari Ini</p>
+            <p id="stat-today" class="text-xl font-bold leading-none mt-0.5">0</p>
           </div>
-          <i class="fa-solid fa-calendar-day text-2xl opacity-70"></i>
+          <i class="fa-solid fa-calendar-day text-xl opacity-70"></i>
         </div>
       </div>
 
       <!-- FILTER BERDAMPINGAN -->
-      <div class="bg-white p-3 border-2 border-black shadow-[3px_3px_0px_0px_#1A1A1A] mb-3">
-        <div class="grid grid-cols-2 gap-2 mb-2">
+      <div class="bg-white p-2.5 border-2 border-black shadow-[3px_3px_0px_0px_#1A1A1A] mb-2.5">
+        <div class="grid grid-cols-2 gap-1.5 mb-1.5">
           <div>
-            <label class="text-[10px] font-bold uppercase">Tgl Awal</label>
+            <label class="text-[9px] font-bold uppercase">Tgl Awal</label>
             <input type="date" id="filter-date-start" onchange="renderDashboard()" class="w-full text-xs">
           </div>
           <div>
-            <label class="text-[10px] font-bold uppercase">Tgl Akhir</label>
+            <label class="text-[9px] font-bold uppercase">Tgl Akhir</label>
             <input type="date" id="filter-date-end" onchange="renderDashboard()" class="w-full text-xs">
           </div>
         </div>
-        <div class="grid grid-cols-3 gap-2 mb-2">
+        <div class="grid grid-cols-3 gap-1.5 mb-1.5">
           <div>
-            <label class="text-[10px] font-bold uppercase">Unit</label>
+            <label class="text-[9px] font-bold uppercase">Unit</label>
             <select id="filter-unit" onchange="renderDashboard()" class="w-full text-xs">
               <option value="">Semua</option>
             </select>
           </div>
           <div>
-            <label class="text-[10px] font-bold uppercase">Kategori</label>
+            <label class="text-[9px] font-bold uppercase">Kategori</label>
             <select id="filter-kategori" onchange="renderDashboard()" class="w-full text-xs">
               <option value="">Semua</option>
             </select>
           </div>
           <div>
-            <label class="text-[10px] font-bold uppercase">Sub Kat</label>
+            <label class="text-[9px] font-bold uppercase">Sub Kat</label>
             <select id="filter-subkategori" onchange="renderDashboard()" class="w-full text-xs">
               <option value="">Semua</option>
             </select>
           </div>
         </div>
-        <div class="flex justify-end gap-2">
-          <button onclick="resetFilter()" class="px-2.5 py-1 text-xs font-bold bg-gray-200 bauhaus-btn"><i class="fa-solid fa-eraser mr-1"></i> Reset</button>
-          <button onclick="loadLaporan()" class="px-2.5 py-1 text-xs font-bold bg-[#F4D03F] bauhaus-btn"><i class="fa-solid fa-rotate mr-1"></i> Refresh</button>
+        <div class="flex justify-end gap-1.5">
+          <button onclick="resetFilter()" class="px-2 py-0.5 text-[10px] font-bold bg-gray-200 bauhaus-btn"><i class="fa-solid fa-eraser mr-1"></i> Reset</button>
+          <button onclick="loadLaporan()" class="px-2 py-0.5 text-[10px] font-bold bg-[#F4D03F] bauhaus-btn"><i class="fa-solid fa-rotate mr-1"></i> Refresh</button>
         </div>
       </div>
 
       <!-- DAFTAR LAPORAN -->
-      <div id="laporan-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      <div id="laporan-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
     </section>
 
     <!-- FORM -->
     <section id="view-form" class="hidden">
-      <div class="bg-white border-2 border-black shadow-[4px_4px_0px_0px_#1A1A1A] p-3 md:p-5">
-        <div class="flex justify-between items-center mb-3 border-b-2 border-black pb-2">
-          <h2 class="text-sm md:text-base font-bold uppercase"><i class="fa-solid fa-pen-to-square text-[#2980B9] mr-1.5"></i>Form Laporan</h2>
-          <button type="button" onclick="switchTab('dashboard')" class="md:hidden text-xs font-bold bg-black text-white px-2.5 py-1">← Kembali</button>
+      <div class="bg-white border-2 border-black shadow-[4px_4px_0px_0px_#1A1A1A] p-2.5 md:p-4">
+        <div class="flex justify-between items-center mb-2.5 border-b-2 border-black pb-1.5">
+          <h2 class="text-xs md:text-base font-bold uppercase"><i class="fa-solid fa-pen-to-square text-[#2980B9] mr-1"></i>Form Laporan</h2>
+          <button type="button" onclick="switchTab('dashboard')" class="md:hidden text-[10px] font-bold bg-black text-white px-2 py-1">← Kembali</button>
         </div>
 
-        <form id="laporanForm" onsubmit="submitForm(event)" class="space-y-4">
+        <form id="laporanForm" onsubmit="submitForm(event)" class="space-y-3">
 
           <!-- A. INFORMASI UMUM -->
           <div>
-            <div class="section-header mb-2">A. Informasi Umum</div>
-            <div class="grid grid-cols-2 gap-2.5">
+            <div class="section-header mb-1.5">A. Informasi Umum</div>
+            <div class="grid grid-cols-2 gap-2">
               <div>
-                <label class="block text-[11px] font-bold uppercase mb-0.5">Tanggal</label>
+                <label class="block text-[10px] font-bold uppercase mb-0.5">Tanggal</label>
                 <input type="date" id="tanggal" required class="w-full">
               </div>
               <div>
-                <label class="block text-[11px] font-bold uppercase mb-0.5">Shift</label>
+                <label class="block text-[10px] font-bold uppercase mb-0.5">Shift</label>
                 <select id="shift" required class="w-full">
                   <option value="">-- Pilih --</option>
                   <option>Shift 1</option><option>Shift 2</option><option>Shift 3</option><option>Non Shift</option>
                 </select>
               </div>
               <div>
-                <label class="block text-[11px] font-bold uppercase mb-0.5">Unit</label>
+                <label class="block text-[10px] font-bold uppercase mb-0.5">Unit</label>
                 <select id="unit" onchange="onUnitChange()" required class="w-full">
                   <option value="">-- Pilih --</option>
                 </select>
               </div>
               <div>
-                <label class="block text-[11px] font-bold uppercase mb-0.5">Nama Personel</label>
+                <label class="block text-[10px] font-bold uppercase mb-0.5">Nama Personel</label>
                 <div id="nama-container">
                   <select id="nama" required class="w-full"><option value="">-- Pilih --</option></select>
                 </div>
               </div>
-              <div class="col-span-2 flex gap-1.5 -mt-1">
-                <button type="button" onclick="tambahMaster('nama')" class="text-[10px] font-bold bg-[#2980B9] text-white px-2 py-1 bauhaus-btn"><i class="fa-solid fa-plus mr-1"></i> Nama</button>
-                <button type="button" onclick="editMasterUI('nama')" class="text-[10px] font-bold bg-[#F4D03F] text-black px-2 py-1 bauhaus-btn"><i class="fa-solid fa-pen mr-1"></i> Edit Nama</button>
+              <div class="col-span-2 flex gap-1 -mt-1">
+                <button type="button" onclick="tambahMaster('nama')" class="text-[9px] font-bold bg-[#2980B9] text-white px-2 py-0.5 bauhaus-btn"><i class="fa-solid fa-plus mr-0.5"></i> Nama</button>
+                <button type="button" onclick="editMasterUI('nama')" class="text-[9px] font-bold bg-[#F4D03F] text-black px-2 py-0.5 bauhaus-btn"><i class="fa-solid fa-pen mr-0.5"></i> Edit</button>
               </div>
 
               <div>
-                <label class="block text-[11px] font-bold uppercase mb-0.5">Lokasi</label>
+                <label class="block text-[10px] font-bold uppercase mb-0.5">Lokasi</label>
                 <div class="flex gap-1">
-                  <select id="lokasi" required class="w-full"><option value="">-- Pilih --</option></select>
-                  <button type="button" onclick="tambahMaster('lokasi')" class="bg-[#2980B9] text-white px-2 font-bold bauhaus-btn text-xs">+</button>
-                  <button type="button" onclick="editMasterUI('lokasi')" class="bg-[#F4D03F] text-black px-2 font-bold bauhaus-btn text-xs"><i class="fa-solid fa-pen"></i></button>
+                  <select id="lokasi" required class="w-full text-xs"><option value="">-- Pilih --</option></select>
+                  <button type="button" onclick="tambahMaster('lokasi')" class="bg-[#2980B9] text-white px-1.5 font-bold bauhaus-btn text-xs">+</button>
+                  <button type="button" onclick="editMasterUI('lokasi')" class="bg-[#F4D03F] text-black px-1.5 font-bold bauhaus-btn text-xs"><i class="fa-solid fa-pen"></i></button>
                 </div>
               </div>
               <div>
-                <label class="block text-[11px] font-bold uppercase mb-0.5">Lajur</label>
+                <label class="block text-[10px] font-bold uppercase mb-0.5">Lajur</label>
                 <div class="flex gap-1">
-                  <select id="lajur" required class="w-full"><option value="">-- Pilih --</option></select>
-                  <button type="button" onclick="tambahMaster('lajur')" class="bg-[#2980B9] text-white px-2 font-bold bauhaus-btn text-xs">+</button>
-                  <button type="button" onclick="editMasterUI('lajur')" class="bg-[#F4D03F] text-black px-2 font-bold bauhaus-btn text-xs"><i class="fa-solid fa-pen"></i></button>
+                  <select id="lajur" required class="w-full text-xs"><option value="">-- Pilih --</option></select>
+                  <button type="button" onclick="tambahMaster('lajur')" class="bg-[#2980B9] text-white px-1.5 font-bold bauhaus-btn text-xs">+</button>
+                  <button type="button" onclick="editMasterUI('lajur')" class="bg-[#F4D03F] text-black px-1.5 font-bold bauhaus-btn text-xs"><i class="fa-solid fa-pen"></i></button>
                 </div>
               </div>
               <div class="col-span-2">
-                <label class="block text-[11px] font-bold uppercase mb-0.5">STA (Isi Manual)</label>
+                <label class="block text-[10px] font-bold uppercase mb-0.5">STA (Isi Manual)</label>
                 <input type="text" id="sta" required placeholder="Contoh: 12+500" class="w-full">
               </div>
             </div>
@@ -201,28 +188,28 @@
 
           <!-- B. URAIAN AKTIVITAS -->
           <div>
-            <div class="section-header mb-2">B. Uraian Aktivitas</div>
-            <div class="grid grid-cols-2 gap-2.5">
+            <div class="section-header mb-1.5">B. Uraian Aktivitas</div>
+            <div class="grid grid-cols-2 gap-2">
               <div>
-                <label class="block text-[11px] font-bold uppercase mb-0.5">Waktu</label>
+                <label class="block text-[10px] font-bold uppercase mb-0.5">Waktu</label>
                 <input type="time" id="waktu" required class="w-full">
               </div>
               <div>
-                <label class="block text-[11px] font-bold uppercase mb-0.5">Kategori</label>
+                <label class="block text-[10px] font-bold uppercase mb-0.5">Kategori</label>
                 <div class="flex gap-1">
-                  <select id="kategori" onchange="onKategoriChange()" required class="w-full">
+                  <select id="kategori" onchange="onKategoriChange()" required class="w-full text-xs">
                     <option value="">-- Pilih --</option>
                   </select>
-                  <button type="button" onclick="tambahMaster('kategori')" class="bg-[#2980B9] text-white px-2 font-bold bauhaus-btn text-xs">+</button>
-                  <button type="button" onclick="editMasterUI('kategori')" class="bg-[#F4D03F] text-black px-2 font-bold bauhaus-btn text-xs"><i class="fa-solid fa-pen"></i></button>
+                  <button type="button" onclick="tambahMaster('kategori')" class="bg-[#2980B9] text-white px-1.5 font-bold bauhaus-btn text-xs">+</button>
+                  <button type="button" onclick="editMasterUI('kategori')" class="bg-[#F4D03F] text-black px-1.5 font-bold bauhaus-btn text-xs"><i class="fa-solid fa-pen"></i></button>
                 </div>
               </div>
               <div class="col-span-2">
                 <div class="flex justify-between items-center mb-1">
-                  <label class="text-[11px] font-bold uppercase">Sub Kategori <span class="text-[9px] font-normal">(Multi Pilih)</span></label>
+                  <label class="text-[10px] font-bold uppercase">Sub Kategori <span class="text-[8px] font-normal">(Multi Pilih)</span></label>
                   <div class="flex gap-1">
-                    <button type="button" onclick="tambahMaster('subKategori')" class="text-[10px] font-bold bg-[#2980B9] text-white px-2 py-0.5 bauhaus-btn"><i class="fa-solid fa-plus mr-0.5"></i> Sub</button>
-                    <button type="button" onclick="editMasterUI('subKategori')" class="text-[10px] font-bold bg-[#F4D03F] text-black px-2 py-0.5 bauhaus-btn"><i class="fa-solid fa-pen mr-0.5"></i> Edit</button>
+                    <button type="button" onclick="tambahMaster('subKategori')" class="text-[9px] font-bold bg-[#2980B9] text-white px-1.5 py-0.5 bauhaus-btn"><i class="fa-solid fa-plus mr-0.5"></i> Sub</button>
+                    <button type="button" onclick="editMasterUI('subKategori')" class="text-[9px] font-bold bg-[#F4D03F] text-black px-1.5 py-0.5 bauhaus-btn"><i class="fa-solid fa-pen mr-0.5"></i> Edit</button>
                   </div>
                 </div>
                 <div id="subkategori-container" class="border-2 border-black p-2 grid grid-cols-2 gap-1.5 bg-[#F4F1EA] max-h-36 overflow-y-auto">
@@ -230,52 +217,52 @@
                 </div>
               </div>
               <div class="col-span-2">
-                <label class="block text-[11px] font-bold uppercase mb-0.5">Keterangan</label>
+                <label class="block text-[10px] font-bold uppercase mb-0.5">Keterangan</label>
                 <textarea id="keterangan" rows="2" required class="w-full"></textarea>
               </div>
               <div class="col-span-2">
-                <label class="block text-[11px] font-bold uppercase mb-0.5">Foto Aktivitas (Maks 2, Kompres Otomatis)</label>
+                <label class="block text-[10px] font-bold uppercase mb-0.5">Foto Aktivitas (Maks 2, Kompres Otomatis)</label>
                 <input type="file" id="fotoInput" accept="image/*" multiple onchange="handleFoto(this)" class="w-full text-xs">
-                <div id="foto-preview" class="flex space-x-2 mt-2"></div>
+                <div id="foto-preview" class="flex space-x-2 mt-1.5"></div>
               </div>
             </div>
           </div>
 
           <!-- C. KHUSUS DEREK -->
           <div id="derek-section" class="hidden">
-            <div class="section-header mb-2" style="background:#E74C3C; color:#FFF;">C. Khusus Unit Derek</div>
-            <div class="grid grid-cols-2 gap-2.5">
+            <div class="section-header mb-1.5" style="background:#E74C3C; color:#FFF;">C. Khusus Unit Derek</div>
+            <div class="grid grid-cols-2 gap-2">
               <div>
-                <label class="block text-[11px] font-bold uppercase mb-0.5">Derek Digunakan</label>
+                <label class="block text-[10px] font-bold uppercase mb-0.5">Derek Digunakan</label>
                 <select id="derekJenis" class="w-full">
                   <option value="">-- Pilih --</option>
                   <option>Kecil</option><option>Besar</option>
                 </select>
               </div>
               <div>
-                <label class="block text-[11px] font-bold uppercase mb-0.5">Waktu Tiba</label>
+                <label class="block text-[10px] font-bold uppercase mb-0.5">Waktu Tiba</label>
                 <input type="time" id="derekTiba" class="w-full">
               </div>
               <div>
-                <label class="block text-[11px] font-bold uppercase mb-0.5">Waktu Selesai</label>
+                <label class="block text-[10px] font-bold uppercase mb-0.5">Waktu Selesai</label>
                 <input type="time" id="derekSelesai" class="w-full">
               </div>
               <div>
-                <label class="block text-[11px] font-bold uppercase mb-0.5">KM Awal</label>
+                <label class="block text-[10px] font-bold uppercase mb-0.5">KM Awal</label>
                 <input type="number" id="derekKmAwal" class="w-full">
               </div>
               <div class="col-span-2">
-                <label class="block text-[11px] font-bold uppercase mb-0.5">KM Akhir</label>
+                <label class="block text-[10px] font-bold uppercase mb-0.5">KM Akhir</label>
                 <input type="number" id="derekKmAkhir" class="w-full">
               </div>
             </div>
           </div>
 
           <!-- TOMBOL SUBMIT -->
-          <div class="flex justify-end gap-2 pt-2 border-t-2 border-black">
-            <button type="reset" onclick="resetForm()" class="px-4 py-2 text-xs font-bold bg-gray-200 bauhaus-btn">RESET</button>
-            <button type="submit" id="submitBtn" class="px-6 py-2 text-xs font-bold bg-[#2980B9] text-white bauhaus-btn">
-              <i class="fa-solid fa-paper-plane mr-1"></i> KIRIM LAPORAN
+          <div class="flex justify-end gap-1.5 pt-2 border-t-2 border-black">
+            <button type="reset" onclick="resetForm()" class="px-3 py-1.5 text-[10px] font-bold bg-gray-200 bauhaus-btn">RESET</button>
+            <button type="submit" id="submitBtn" class="px-5 py-1.5 text-[10px] font-bold bg-[#2980B9] text-white bauhaus-btn">
+              <i class="fa-solid fa-paper-plane mr-1"></i> KIRIM
             </button>
           </div>
         </form>
@@ -283,8 +270,8 @@
     </section>
   </main>
 
-  <!-- FLOATING BUTTON BAUHAUS -->
-  <button onclick="switchTab('form')" id="fab-btn" class="fab w-14 h-14 rounded-full flex items-center justify-center text-xl font-bold" title="Isi Laporan">
+  <!-- FLOATING BUTTON -->
+  <button onclick="switchTab('form')" id="fab-btn" class="fab w-13 h-13 rounded-full flex items-center justify-center text-lg font-bold" title="Isi Laporan">
     <i class="fa-solid fa-plus"></i>
   </button>
 
@@ -506,7 +493,7 @@
             canvas.getContext('2d').drawImage(img, 0, 0, width, height);
             const compressed = canvas.toDataURL('image/jpeg', 0.7);
             fotoBase64List.push(compressed);
-            preview.innerHTML += `<div class="relative w-16 h-16 border-2 border-black shadow-[2px_2px_0px_0px_#1A1A1A]"><img src="${compressed}" class="w-full h-full object-cover"><span class="absolute bottom-0 right-0 bg-black text-white text-[9px] px-1">${idx + 1}</span></div>`;
+            preview.innerHTML += `<div class="relative w-14 h-14 border-2 border-black shadow-[2px_2px_0px_0px_#1A1A1A]"><img src="${compressed}" class="w-full h-full object-cover"><span class="absolute bottom-0 right-0 bg-black text-white text-[8px] px-1">${idx + 1}</span></div>`;
           };
           img.src = e.target.result;
         };
@@ -567,7 +554,7 @@
         Swal.fire('Gagal', 'Terjadi kesalahan saat mengirim laporan.', 'error');
       } finally {
         btn.disabled = false;
-        btn.innerHTML = '<i class="fa-solid fa-paper-plane mr-1"></i> KIRIM LAPORAN';
+        btn.innerHTML = '<i class="fa-solid fa-paper-plane mr-1"></i> KIRIM';
       }
     }
 
@@ -600,7 +587,6 @@
       renderDashboard();
     }
 
-    // Konversi URL Drive ke bentuk thumbnail agar tidak pecah
     function toThumbUrl(url) {
       if (!url) return '';
       const m = url.match(/[-\w]{25,}/);
@@ -633,7 +619,7 @@
       const list = document.getElementById('laporan-list');
       list.innerHTML = '';
       if (filtered.length === 0) {
-        list.innerHTML = '<div class="col-span-full text-center text-gray-500 py-8 font-bold text-xs uppercase border-2 border-dashed border-black bg-white p-4">Belum ada laporan.</div>';
+        list.innerHTML = '<div class="col-span-full text-center text-gray-500 py-6 font-bold text-xs uppercase border-2 border-dashed border-black bg-white p-3">Belum ada laporan.</div>';
         return;
       }
 
@@ -641,20 +627,20 @@
         const fotoUrls = [item.foto1, item.foto2].filter(Boolean);
         const fotoHtml = fotoUrls.map(url => {
           const thumb = toThumbUrl(url);
-          return `<a href="${url}" target="_blank"><img src="${thumb}" onerror="this.src='https://via.placeholder.com/150?text=Foto'" class="w-14 h-14 object-cover border-2 border-black shadow-[2px_2px_0px_0px_#1A1A1A]"></a>`;
+          return `<a href="${url}" target="_blank"><img src="${thumb}" onerror="this.src='https://via.placeholder.com/150?text=Foto'" class="w-12 h-12 object-cover border-2 border-black shadow-[2px_2px_0px_0px_#1A1A1A]"></a>`;
         }).join('');
         list.innerHTML += `
-          <div class="bg-white border-2 border-black shadow-[3px_3px_0px_0px_#1A1A1A] p-3 border-l-8 border-l-[#2980B9]">
-            <div class="flex justify-between items-start mb-1.5">
-              <span class="bg-[#F4D03F] text-black text-[10px] font-bold px-2 py-0.5 border border-black">${item.unit}</span>
-              <span class="text-[10px] font-bold text-gray-600">${item.tanggal} • ${item.shift}</span>
+          <div class="bg-white border-2 border-black shadow-[3px_3px_0px_0px_#1A1A1A] p-2.5 border-l-8 border-l-[#2980B9]">
+            <div class="flex justify-between items-start mb-1">
+              <span class="bg-[#F4D03F] text-black text-[9px] font-bold px-1.5 py-0.5 border border-black">${item.unit}</span>
+              <span class="text-[9px] font-bold text-gray-600">${item.tanggal} • ${item.shift}</span>
             </div>
-            <h4 class="font-bold text-sm text-gray-900 uppercase">${item.kategori || '-'}</h4>
-            <p class="text-[11px] font-semibold text-[#2980B9] mb-1">${item.subKategori || ''}</p>
-            <p class="text-xs text-gray-700 mb-0.5"><i class="fa-solid fa-user mr-1 text-gray-500"></i> ${item.nama || '-'}</p>
-            <p class="text-xs text-gray-700 mb-1"><i class="fa-solid fa-location-dot mr-1 text-gray-500"></i> ${item.lokasi} (${item.lajur}) • STA: ${item.sta}</p>
-            <p class="text-xs text-gray-800 mt-2 bg-[#F4F1EA] p-2 border border-black">${item.keterangan}</p>
-            ${fotoHtml ? `<div class="flex space-x-2 mt-2">${fotoHtml}</div>` : ''}
+            <h4 class="font-bold text-xs text-gray-900 uppercase">${item.kategori || '-'}</h4>
+            <p class="text-[10px] font-semibold text-[#2980B9] mb-0.5">${item.subKategori || ''}</p>
+            <p class="text-[11px] text-gray-700 mb-0.5"><i class="fa-solid fa-user mr-1 text-gray-500"></i> ${item.nama || '-'}</p>
+            <p class="text-[11px] text-gray-700 mb-1"><i class="fa-solid fa-location-dot mr-1 text-gray-500"></i> ${item.lokasi} (${item.lajur}) • STA: ${item.sta}</p>
+            <p class="text-[11px] text-gray-800 mt-1 bg-[#F4F1EA] p-1.5 border border-black">${item.keterangan}</p>
+            ${fotoHtml ? `<div class="flex space-x-1.5 mt-1.5">${fotoHtml}</div>` : ''}
           </div>`;
       });
     }
