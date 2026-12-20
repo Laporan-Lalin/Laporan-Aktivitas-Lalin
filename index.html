@@ -11,12 +11,10 @@
   <style>
     body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
     h1, h2, h3 { font-family: 'Poppins', sans-serif; }
-    .glass { background: rgba(255,255,255,0.85); backdrop-filter: blur(10px); }
   </style>
 </head>
 <body class="min-h-screen">
 
-  <!-- Navbar -->
   <nav class="bg-gradient-to-r from-blue-900 to-indigo-800 text-white shadow-lg sticky top-0 z-50">
     <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
       <div class="flex items-center space-x-2">
@@ -24,10 +22,10 @@
         <span class="font-bold text-lg tracking-wide">LAPORAN LALU LINTAS</span>
       </div>
       <div class="flex space-x-2">
-        <button onclick="switchTab('dashboard')" id="btn-dashboard" class="px-4 py-2 rounded-lg bg-white/20 hover:bg-white/30 text-sm font-semibold transition">
+        <button onclick="switchTab('dashboard')" id="btn-dashboard" class="px-4 py-2 rounded-lg bg-white/20 text-sm font-semibold">
           <i class="fa-solid fa-chart-pie mr-1"></i> Dashboard
         </button>
-        <button onclick="switchTab('form')" id="btn-form" class="px-4 py-2 rounded-lg bg-yellow-500 hover:bg-yellow-400 text-gray-900 text-sm font-bold transition">
+        <button onclick="switchTab('form')" id="btn-form" class="px-4 py-2 rounded-lg bg-yellow-500 text-gray-900 text-sm font-bold">
           <i class="fa-solid fa-pen-to-square mr-1"></i> Isi Laporan
         </button>
       </div>
@@ -53,7 +51,6 @@
         </div>
       </div>
 
-      <!-- Filter -->
       <div class="bg-white p-4 rounded-2xl shadow mb-6 grid grid-cols-1 md:grid-cols-4 gap-3">
         <input type="date" id="filter-date" onchange="renderDashboard()" class="border rounded-xl px-3 py-2 text-sm">
         <select id="filter-unit" onchange="renderDashboard()" class="border rounded-xl px-3 py-2 text-sm">
@@ -61,21 +58,18 @@
           <option>Patroli</option><option>Derek</option><option>Rescue</option><option>Medis</option><option>Humas</option>
         </select>
         <input type="text" id="filter-search" oninput="renderDashboard()" placeholder="Cari lokasi / nama..." class="border rounded-xl px-3 py-2 text-sm">
-        <button onclick="loadLaporan()" class="bg-blue-600 text-white rounded-xl px-3 py-2 text-sm font-semibold hover:bg-blue-700"><i class="fa-solid fa-rotate mr-1"></i> Refresh</button>
+        <button onclick="loadLaporan()" class="bg-blue-600 text-white rounded-xl px-3 py-2 text-sm font-semibold"><i class="fa-solid fa-rotate mr-1"></i> Refresh</button>
       </div>
 
-      <!-- List Laporan -->
       <div id="laporan-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
     </section>
 
-    <!-- FORM ISIAN -->
+    <!-- FORM -->
     <section id="view-form" class="hidden">
       <div class="bg-white rounded-3xl shadow-xl p-6 md:p-8">
         <h2 class="text-xl font-bold text-gray-800 mb-6 border-b pb-3"><i class="fa-solid fa-clipboard-list text-blue-600 mr-2"></i>Form Laporan Aktivitas</h2>
         
         <form id="laporanForm" onsubmit="submitForm(event)" class="space-y-6">
-          
-          <!-- A. INFORMASI UMUM -->
           <div>
             <h3 class="font-bold text-blue-800 bg-blue-50 px-4 py-2 rounded-lg mb-4">A. Informasi Umum</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -118,7 +112,6 @@
             </div>
           </div>
 
-          <!-- B. URAIAN AKTIVITAS -->
           <div>
             <h3 class="font-bold text-blue-800 bg-blue-50 px-4 py-2 rounded-lg mb-4">B. Uraian Aktivitas</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -128,10 +121,19 @@
               </div>
               <div>
                 <label class="block text-sm font-semibold mb-1">Kategori</label>
-                <select id="kategori" onchange="onKategoriChange()" required class="w-full border rounded-xl px-3 py-2"><option value="">-- Pilih Kategori --</option></select>
+                <div class="flex space-x-2">
+                  <select id="kategori" onchange="onKategoriChange()" required class="w-full border rounded-xl px-3 py-2">
+                    <option value="">-- Pilih Kategori --</option>
+                  </select>
+                  <button type="button" onclick="tambahKategori()" class="bg-green-600 text-white px-3 rounded-xl text-sm font-bold" title="Tambah Kategori"><i class="fa-solid fa-plus"></i></button>
+                </div>
               </div>
               <div class="md:col-span-2">
-                <label class="block text-sm font-semibold mb-1">Sub Kategori <span class="text-xs text-gray-500">(Bisa pilih lebih dari satu / pisah koma)</span></label>
+                <label class="block text-sm font-semibold mb-1">Sub Kategori <span class="text-xs text-gray-500">(Bisa pilih lebih dari satu)</span></label>
+                <div class="flex justify-between items-center mb-2">
+                  <span class="text-xs text-gray-500">Centang sub kategori yang sesuai</span>
+                  <button type="button" onclick="tambahSubKategori()" class="text-xs bg-indigo-600 text-white px-3 py-1.5 rounded-lg font-semibold"><i class="fa-solid fa-plus mr-1"></i> Tambah Sub Kategori</button>
+                </div>
                 <div id="subkategori-container" class="border rounded-xl p-3 grid grid-cols-2 md:grid-cols-3 gap-2 bg-gray-50">
                   <span class="text-sm text-gray-400">Pilih Kategori dulu</span>
                 </div>
@@ -148,7 +150,6 @@
             </div>
           </div>
 
-          <!-- KHUSUS DEREK -->
           <div id="derek-section" class="hidden">
             <h3 class="font-bold text-orange-800 bg-orange-50 px-4 py-2 rounded-lg mb-4">C. Khusus Unit Derek</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -179,24 +180,22 @@
           </div>
 
           <div class="flex justify-end space-x-3 pt-4 border-t">
-            <button type="reset" onclick="resetForm()" class="px-6 py-2.5 rounded-xl bg-gray-200 hover:bg-gray-300 font-semibold">Reset</button>
-            <button type="submit" id="submitBtn" class="px-8 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-lg shadow-blue-500/30 transition">
+            <button type="reset" onclick="resetForm()" class="px-6 py-2.5 rounded-xl bg-gray-200 font-semibold">Reset</button>
+            <button type="submit" id="submitBtn" class="px-8 py-2.5 rounded-xl bg-blue-600 text-white font-bold shadow-lg">
               <i class="fa-solid fa-paper-plane mr-2"></i> Kirim Laporan
             </button>
           </div>
         </form>
       </div>
     </section>
-
   </main>
 
   <script>
-    const API_URL = 'https://script.google.com/macros/s/AKfycbzVa8waZai35hZtqPw0a314-gSu77dbJA-MZUHK-tqNPX5drOm06iQ0V3nYI91LyXrpDA/exec'; // Ganti dengan URL Web App Anda yang baru
+    const API_URL = 'https://script.google.com/macros/s/AKfycbzVa8waZai35hZtqPw0a314-gSu77dbJA-MZUHK-tqNPX5drOm06iQ0V3nYI91LyXrpDA/exec'; // Ganti dengan URL deploy terbaru Anda
     let masterData = null;
     let laporanData = [];
     let fotoBase64List = [];
 
-    // Inisialisasi
     window.onload = async () => {
       switchTab('dashboard');
       await fetchMaster();
@@ -210,28 +209,21 @@
       document.getElementById('btn-form').className = tab === 'form' ? 'px-4 py-2 rounded-lg bg-white/20 text-sm font-semibold' : 'px-4 py-2 rounded-lg bg-yellow-500 hover:bg-yellow-400 text-gray-900 text-sm font-bold';
     }
 
-    // Fetch Master Data via Google Apps Script
     async function fetchMaster() {
-      Swal.fire({ title: 'Memuat data...', didOpen: () => Swal.showLoading() });
       try {
-        const res = await fetch(`${API_URL}?action=master`); // Perlu penyesuaian doGet untuk action
-        // Karena doGet saat ini return HTML, kita gunakan pendekatan google.script.run jika di dalam GAS,
-        // atau JSONP / fetch dengan parameter. Untuk kesederhanaan, kita simulasikan API call JSON.
-        // CATATAN: Di Apps Script, gunakan google.script.run jika di-host di GAS, 
-        // tapi karena frontend di GitHub, kita gunakan fetch dengan parameter & return JSON.
-        // Kode di bawah mengasumsikan Anda telah menambahkan doGet JSON support.
-        masterData = await fetch(`${API_URL}?action=master`).then(r => r.json());
+        const res = await fetch(`${API_URL}?action=master`);
+        masterData = await res.json();
         populateMaster();
-        Swal.close();
       } catch (e) {
-        console.error(e);
-        Swal.fire('Error', 'Gagal memuat master data', 'error');
+        console.error('Gagal fetch master', e);
       }
     }
 
     function populateMaster() {
       const lok = document.getElementById('lokasi');
       const laj = document.getElementById('lajur');
+      lok.innerHTML = '<option value="">-- Pilih Lokasi --</option>';
+      laj.innerHTML = '<option value="">-- Pilih Lajur --</option>';
       masterData.lokasi.forEach(l => lok.innerHTML += `<option>${l}</option>`);
       masterData.lajur.forEach(l => laj.innerHTML += `<option>${l}</option>`);
     }
@@ -253,7 +245,6 @@
 
       const names = masterData.units[unit];
       if (unit === 'Patroli') {
-        // Pilih 2 nama
         namaContainer.innerHTML = `
           <div class="grid grid-cols-2 gap-2">
             <select id="nama1" required class="w-full border rounded-xl px-2 py-2 text-sm"><option value="">Nama 1</option>${names.map(n => `<option>${n}</option>`).join('')}</select>
@@ -263,9 +254,13 @@
         namaContainer.innerHTML = `<select id="nama" required class="w-full border rounded-xl px-3 py-2"><option value="">-- Pilih Nama --</option>${names.map(n => `<option>${n}</option>`).join('')}</select>`;
       }
 
-      // Populate Kategori
       const kats = masterData.kategori[unit] || [];
-      kats.forEach(k => katSelect.innerHTML += `<option>${k}</option>`);
+      if (kats.length === 0) {
+        // Jika kategori kosong, tambahkan default "Umum"
+        katSelect.innerHTML += `<option>Umum</option>`;
+      } else {
+        kats.forEach(k => katSelect.innerHTML += `<option>${k}</option>`);
+      }
     }
 
     function onKategoriChange() {
@@ -279,13 +274,17 @@
         return;
       }
 
-      const subs = masterData.subKategori[unit]?.[kat] || [];
-      if (subs.length === 0) {
+      let subs = masterData.subKategori[unit]?.[kat] || [];
+      // Gabungkan dengan defaultSubKategori agar selalu muncul
+      const defaults = masterData.defaultSubKategori || [];
+      const merged = Array.from(new Set([...subs, ...defaults]));
+
+      if (merged.length === 0) {
         container.innerHTML = '<span class="text-sm text-gray-400">Tidak ada sub kategori</span>';
         return;
       }
 
-      subs.forEach((s, idx) => {
+      merged.forEach(s => {
         container.innerHTML += `
           <label class="flex items-center space-x-2 text-sm bg-white p-2 rounded-lg border cursor-pointer hover:bg-blue-50">
             <input type="checkbox" name="subkat" value="${s}" class="rounded text-blue-600">
@@ -294,14 +293,82 @@
       });
     }
 
-    // Kompres & Preview Foto (Max 2)
+    // Tambah Kategori Baru via SweetAlert
+    async function tambahKategori() {
+      const unit = document.getElementById('unit').value;
+      if (!unit) return Swal.fire('Pilih Unit dulu', 'Silakan pilih unit sebelum menambah kategori', 'warning');
+
+      const { value: newKat } = await Swal.fire({
+        title: 'Tambah Kategori Baru',
+        input: 'text',
+        inputPlaceholder: 'Nama kategori baru',
+        showCancelButton: true,
+        confirmButtonText: 'Simpan'
+      });
+      if (!newKat) return;
+
+      Swal.showLoading();
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'addKategori', unit, kategori: newKat }),
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' }
+        });
+        const result = await res.json();
+        if (result.success) {
+          Swal.fire('Berhasil', 'Kategori ditambahkan', 'success');
+          await fetchMaster();
+          onUnitChange();
+          document.getElementById('kategori').value = newKat;
+          onKategoriChange();
+        } else {
+          Swal.fire('Gagal', result.message, 'error');
+        }
+      } catch (e) {
+        Swal.fire('Error', 'Gagal menghubungi server', 'error');
+      }
+    }
+
+    // Tambah Sub Kategori Baru
+    async function tambahSubKategori() {
+      const unit = document.getElementById('unit').value;
+      const kategori = document.getElementById('kategori').value;
+      if (!unit || !kategori) return Swal.fire('Lengkapi dulu', 'Pilih Unit dan Kategori terlebih dahulu', 'warning');
+
+      const { value: newSub } = await Swal.fire({
+        title: 'Tambah Sub Kategori',
+        input: 'text',
+        inputPlaceholder: 'Nama sub kategori baru',
+        showCancelButton: true,
+        confirmButtonText: 'Simpan'
+      });
+      if (!newSub) return;
+
+      Swal.showLoading();
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'addSubKategori', unit, kategori, subKategori: newSub }),
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' }
+        });
+        const result = await res.json();
+        if (result.success) {
+          Swal.fire('Berhasil', 'Sub Kategori ditambahkan', 'success');
+          await fetchMaster();
+          onKategoriChange();
+        } else {
+          Swal.fire('Gagal', result.message, 'error');
+        }
+      } catch (e) {
+        Swal.fire('Error', 'Gagal menghubungi server', 'error');
+      }
+    }
+
     function handleFoto(input) {
       const files = Array.from(input.files).slice(0, 2);
       fotoBase64List = [];
       const preview = document.getElementById('foto-preview');
       preview.innerHTML = '';
-
-      if (files.length === 0) return;
 
       files.forEach((file, idx) => {
         const reader = new FileReader();
@@ -310,23 +377,13 @@
           img.onload = function() {
             const canvas = document.createElement('canvas');
             const MAX_WIDTH = 800;
-            let width = img.width;
-            let height = img.height;
-            if (width > MAX_WIDTH) {
-              height = Math.round((height * MAX_WIDTH) / width);
-              width = MAX_WIDTH;
-            }
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, width, height);
-            const compressed = canvas.toDataURL('image/jpeg', 0.7); // Kompres 70%
+            let width = img.width, height = img.height;
+            if (width > MAX_WIDTH) { height = Math.round((height * MAX_WIDTH) / width); width = MAX_WIDTH; }
+            canvas.width = width; canvas.height = height;
+            canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+            const compressed = canvas.toDataURL('image/jpeg', 0.7);
             fotoBase64List.push(compressed);
-            preview.innerHTML += `
-              <div class="relative w-24 h-24">
-                <img src="${compressed}" class="w-full h-full object-cover rounded-xl border shadow">
-                <span class="absolute bottom-1 right-1 bg-black/70 text-white text-xs px-1 rounded">${idx + 1}</span>
-              </div>`;
+            preview.innerHTML += `<div class="relative w-24 h-24"><img src="${compressed}" class="w-full h-full object-cover rounded-xl border shadow"><span class="absolute bottom-1 right-1 bg-black/70 text-white text-xs px-1 rounded">${idx + 1}</span></div>`;
           };
           img.src = e.target.result;
         };
@@ -334,7 +391,6 @@
       });
     }
 
-    // Submit Form
     async function submitForm(e) {
       e.preventDefault();
       const btn = document.getElementById('submitBtn');
@@ -357,14 +413,14 @@
       const payload = {
         tanggal: document.getElementById('tanggal').value,
         shift: document.getElementById('shift').value,
-        unit: unit,
+        unit,
         nama: namaArr,
         lokasi: document.getElementById('lokasi').value,
         lajur: document.getElementById('lajur').value,
         sta: document.getElementById('sta').value,
         waktu: document.getElementById('waktu').value,
         kategori: document.getElementById('kategori').value,
-        subKategori: subKategori,
+        subKategori,
         keterangan: document.getElementById('keterangan').value,
         fotos: fotoBase64List,
         derekDetail: unit === 'Derek' ? {
@@ -377,16 +433,20 @@
       };
 
       try {
-        // Kirim ke Apps Script
-        await fetch(API_URL, {
+        const res = await fetch(API_URL, {
           method: 'POST',
-          body: JSON.stringify({ action: 'submit', payload: payload }),
+          body: JSON.stringify({ action: 'submit', payload }),
           headers: { 'Content-Type': 'text/plain;charset=utf-8' }
         });
-        Swal.fire('Berhasil!', 'Laporan berhasil disimpan.', 'success');
-        resetForm();
-        switchTab('dashboard');
-        loadLaporan();
+        const result = await res.json();
+        if (result.success) {
+          Swal.fire('Berhasil!', 'Laporan berhasil disimpan.', 'success');
+          resetForm();
+          switchTab('dashboard');
+          loadLaporan();
+        } else {
+          Swal.fire('Gagal', result.message, 'error');
+        }
       } catch (err) {
         Swal.fire('Gagal', 'Terjadi kesalahan saat mengirim laporan.', 'error');
       } finally {
@@ -403,15 +463,12 @@
       fotoBase64List = [];
     }
 
-    // Load & Render Dashboard
     async function loadLaporan() {
       try {
         const res = await fetch(`${API_URL}?action=list`);
         laporanData = await res.json();
         renderDashboard();
-      } catch (e) {
-        console.error('Gagal load laporan', e);
-      }
+      } catch (e) { console.error(e); }
     }
 
     function renderDashboard() {
@@ -422,24 +479,20 @@
       let filtered = laporanData.filter(item => {
         const matchDate = !dateFilter || item.tanggal === dateFilter;
         const matchUnit = !unitFilter || item.unit === unitFilter;
-        const matchSearch = !search || (item.lokasi && item.lokasi.toLowerCase().includes(search)) || 
-                            (item.namaPatroli && item.namaPatroli.toLowerCase().includes(search)) ||
-                            (item.namaDerek && item.namaDerek.toLowerCase().includes(search)) ||
-                            (item.namaRescue && item.namaRescue.toLowerCase().includes(search));
+        const matchSearch = !search || (item.lokasi && item.lokasi.toLowerCase().includes(search)) ||
+          (item.namaPatroli && item.namaPatroli.toLowerCase().includes(search)) ||
+          (item.namaDerek && item.namaDerek.toLowerCase().includes(search)) ||
+          (item.namaRescue && item.namaRescue.toLowerCase().includes(search));
         return matchDate && matchUnit && matchSearch;
       });
 
-      // Statistik
       document.getElementById('stat-total').innerText = filtered.length;
       const unitCounts = {};
       filtered.forEach(f => unitCounts[f.unit] = (unitCounts[f.unit] || 0) + 1);
-      const topUnit = Object.keys(unitCounts).sort((a,b) => unitCounts[b] - unitCounts[a])[0] || '-';
-      document.getElementById('stat-unit').innerText = topUnit;
-
+      document.getElementById('stat-unit').innerText = Object.keys(unitCounts).sort((a,b) => unitCounts[b] - unitCounts[a])[0] || '-';
       const today = new Date().toISOString().split('T')[0];
       document.getElementById('stat-today').innerText = filtered.filter(f => f.tanggal === today).length;
 
-      // Render Cards
       const list = document.getElementById('laporan-list');
       list.innerHTML = '';
       if (filtered.length === 0) {
@@ -450,10 +503,9 @@
       filtered.reverse().forEach(item => {
         const nama = item.namaPatroli || item.namaDerek || item.namaRescue || item.namaMedis || item.namaHumas || '-';
         const fotoArr = item.foto ? item.foto.split(', ') : [];
-        const fotoHtml = fotoArr.map(url => `<a href="${url}" target="_blank"><img src="${url.replace('/view','/thumbnail?sz=w400')}" class="w-16 h-16 object-cover rounded-lg border shadow-sm hover:scale-105 transition"></a>`).join('');
-
+        const fotoHtml = fotoArr.map(url => `<a href="${url}" target="_blank"><img src="${url.replace('/view','/thumbnail?sz=w400')}" class="w-16 h-16 object-cover rounded-lg border shadow-sm"></a>`).join('');
         list.innerHTML += `
-          <div class="bg-white rounded-2xl shadow-md p-4 border-l-4 border-blue-600 hover:shadow-lg transition">
+          <div class="bg-white rounded-2xl shadow-md p-4 border-l-4 border-blue-600">
             <div class="flex justify-between items-start mb-2">
               <span class="bg-blue-100 text-blue-800 text-xs font-bold px-2.5 py-1 rounded-full">${item.unit}</span>
               <span class="text-xs text-gray-500">${item.tanggal} • ${item.shift}</span>
