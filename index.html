@@ -5,182 +5,186 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Laporan Aktivitas Layanan Lalu Lintas Jalan Tol</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <style>
     body { font-family: 'Space Grotesk', sans-serif; background-color: #F4F1EA; color: #1A1A1A; }
-    .bauhaus-border { border: 2px solid #1A1A1A; }
-    .bauhaus-shadow { box-shadow: 4px 4px 0px 0px #1A1A1A; }
+    .clock-font { font-family: 'JetBrains Mono', monospace; letter-spacing: 0.05em; }
     .bauhaus-btn { border: 2px solid #1A1A1A; box-shadow: 3px 3px 0px 0px #1A1A1A; transition: all 0.1s; }
     .bauhaus-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0px 0px #1A1A1A; }
     .fab {
-      position: fixed; bottom: 18px; right: 18px; z-index: 50;
+      position: fixed; bottom: 22px; right: 22px; z-index: 50;
       background: #F4D03F; color: #1A1A1A;
       border: 3px solid #1A1A1A; box-shadow: 5px 5px 0px 0px #1A1A1A;
+      width: 68px; height: 68px;
     }
+    .fab:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0px 0px #1A1A1A; }
     input, select, textarea {
       border: 2px solid #1A1A1A !important;
       border-radius: 4px !important;
       background: #FFF !important;
-      font-size: 0.85rem;
-      padding: 0.4rem 0.55rem;
+      font-size: 0.9rem;
+      padding: 0.45rem 0.55rem;
     }
     input:focus, select:focus, textarea:focus {
       outline: none; background: #FFFDF0 !important;
       box-shadow: 2px 2px 0px 0px #2980B9;
     }
     .section-header {
-      background: #1A1A1A; color: #F4D03F; padding: 5px 10px;
-      font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em;
+      background: #1A1A1A; color: #F4D03F; padding: 6px 10px;
+      font-weight: 700; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em;
     }
   </style>
 </head>
-<body class="min-h-screen pb-20">
+<body class="min-h-screen pb-24">
 
-  <!-- NAVBAR BAUHAUS -->
-  <nav class="bg-[#1A1A1A] text-white sticky top-0 z-40 border-b-4 border-[#F4D03F]">
-    <div class="max-w-6xl mx-auto px-3 py-2 flex justify-between items-center">
-      <div class="flex items-center space-x-2">
+  <!-- HEADER TERPUSAT + JAM DIGITAL + TANGGAL GMT+8 -->
+  <header class="bg-[#1A1A1A] text-white sticky top-0 z-40 border-b-4 border-[#F4D03F] shadow-md">
+    <div class="max-w-6xl mx-auto px-3 py-3 flex flex-col items-center text-center">
+      <div class="flex items-center space-x-2 mb-1">
         <div class="w-7 h-7 bg-[#E74C3C] flex items-center justify-center border-2 border-white">
-          <i class="fa-solid fa-road text-white text-xs"></i>
+          <i class="fa-solid fa-road text-white text-sm"></i>
         </div>
-        <div class="leading-tight">
-          <span class="font-bold text-[11px] md:text-sm tracking-wide block">LAPORAN AKTIVITAS</span>
-          <span class="text-[9px] md:text-[11px] text-[#F4D03F] font-semibold">LAYANAN LALU LINTAS JALAN TOL</span>
-        </div>
+        <h1 class="font-bold text-sm md:text-lg tracking-wide leading-tight">
+          LAPORAN AKTIVITAS<br class="md:hidden"> LAYANAN LALU LINTAS JALAN TOL
+        </h1>
       </div>
-      <div class="hidden md:flex space-x-2">
+      <div class="flex flex-col md:flex-row items-center justify-center gap-1 md:gap-4 mt-1">
+        <div class="clock-font text-[#F4D03F] text-lg md:text-xl font-bold" id="digital-clock">00:00:00</div>
+        <div class="text-[11px] md:text-sm text-gray-300 font-semibold" id="today-date">-</div>
+      </div>
+      <div class="hidden md:flex space-x-2 mt-2">
         <button onclick="switchTab('dashboard')" id="btn-dashboard" class="px-3 py-1 text-xs font-bold bg-white text-black bauhaus-btn">DASHBOARD</button>
         <button onclick="switchTab('form')" id="btn-form" class="px-3 py-1 text-xs font-bold bg-[#F4D03F] text-black bauhaus-btn">ISI LAPORAN</button>
       </div>
     </div>
-  </nav>
+  </header>
 
-  <main class="max-w-6xl mx-auto p-2.5 md:p-4">
+  <main class="max-w-6xl mx-auto p-3 md:p-4">
 
     <!-- DASHBOARD -->
     <section id="view-dashboard" class="hidden">
       <!-- STATISTIK: 2 KOTAK BERDAMPINGAN -->
-      <div class="grid grid-cols-2 gap-2 mb-2.5">
-        <div class="bg-[#2980B9] text-white p-2.5 border-2 border-black shadow-[3px_3px_0px_0px_#1A1A1A] flex items-center justify-between">
+      <div class="grid grid-cols-2 gap-2.5 mb-3">
+        <div class="bg-[#2980B9] text-white p-3 border-2 border-black shadow-[3px_3px_0px_0px_#1A1A1A] flex items-center justify-between">
           <div>
-            <p class="text-[9px] uppercase font-bold opacity-80">Total Laporan</p>
-            <p id="stat-total" class="text-xl font-bold leading-none mt-0.5">0</p>
+            <p class="text-[11px] uppercase font-bold opacity-90">Total Laporan</p>
+            <p id="stat-total" class="text-2xl font-bold leading-none mt-1">0</p>
           </div>
-          <i class="fa-solid fa-list-check text-xl opacity-70"></i>
+          <i class="fa-solid fa-list-check text-2xl opacity-75"></i>
         </div>
-        <div class="bg-[#E74C3C] text-white p-2.5 border-2 border-black shadow-[3px_3px_0px_0px_#1A1A1A] flex items-center justify-between">
+        <div class="bg-[#E74C3C] text-white p-3 border-2 border-black shadow-[3px_3px_0px_0px_#1A1A1A] flex items-center justify-between">
           <div>
-            <p class="text-[9px] uppercase font-bold opacity-80">Laporan Hari Ini</p>
-            <p id="stat-today" class="text-xl font-bold leading-none mt-0.5">0</p>
+            <p class="text-[11px] uppercase font-bold opacity-90">Laporan Hari Ini</p>
+            <p id="stat-today" class="text-2xl font-bold leading-none mt-1">0</p>
           </div>
-          <i class="fa-solid fa-calendar-day text-xl opacity-70"></i>
+          <i class="fa-solid fa-calendar-day text-2xl opacity-75"></i>
         </div>
       </div>
 
       <!-- FILTER BERDAMPINGAN -->
-      <div class="bg-white p-2.5 border-2 border-black shadow-[3px_3px_0px_0px_#1A1A1A] mb-2.5">
-        <div class="grid grid-cols-2 gap-1.5 mb-1.5">
+      <div class="bg-white p-3 border-2 border-black shadow-[3px_3px_0px_0px_#1A1A1A] mb-3">
+        <div class="grid grid-cols-2 gap-2 mb-2">
           <div>
-            <label class="text-[9px] font-bold uppercase">Tgl Awal</label>
-            <input type="date" id="filter-date-start" onchange="renderDashboard()" class="w-full text-xs">
+            <label class="text-[11px] font-bold uppercase">Tgl Awal</label>
+            <input type="date" id="filter-date-start" onchange="renderDashboard()" class="w-full text-sm">
           </div>
           <div>
-            <label class="text-[9px] font-bold uppercase">Tgl Akhir</label>
-            <input type="date" id="filter-date-end" onchange="renderDashboard()" class="w-full text-xs">
-          </div>
-        </div>
-        <div class="grid grid-cols-3 gap-1.5 mb-1.5">
-          <div>
-            <label class="text-[9px] font-bold uppercase">Unit</label>
-            <select id="filter-unit" onchange="renderDashboard()" class="w-full text-xs">
-              <option value="">Semua</option>
-            </select>
-          </div>
-          <div>
-            <label class="text-[9px] font-bold uppercase">Kategori</label>
-            <select id="filter-kategori" onchange="renderDashboard()" class="w-full text-xs">
-              <option value="">Semua</option>
-            </select>
-          </div>
-          <div>
-            <label class="text-[9px] font-bold uppercase">Sub Kat</label>
-            <select id="filter-subkategori" onchange="renderDashboard()" class="w-full text-xs">
-              <option value="">Semua</option>
-            </select>
+            <label class="text-[11px] font-bold uppercase">Tgl Akhir</label>
+            <input type="date" id="filter-date-end" onchange="renderDashboard()" class="w-full text-sm">
           </div>
         </div>
-        <div class="flex justify-end gap-1.5">
-          <button onclick="resetFilter()" class="px-2 py-0.5 text-[10px] font-bold bg-gray-200 bauhaus-btn"><i class="fa-solid fa-eraser mr-1"></i> Reset</button>
-          <button onclick="loadLaporan()" class="px-2 py-0.5 text-[10px] font-bold bg-[#F4D03F] bauhaus-btn"><i class="fa-solid fa-rotate mr-1"></i> Refresh</button>
+        <div class="grid grid-cols-3 gap-2 mb-2">
+          <div>
+            <label class="text-[11px] font-bold uppercase">Unit</label>
+            <select id="filter-unit" onchange="onFilterUnitChange()" class="w-full text-sm">
+              <option value="">Semua</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[11px] font-bold uppercase">Kategori</label>
+            <select id="filter-kategori" onchange="renderDashboard()" class="w-full text-sm">
+              <option value="">Semua</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[11px] font-bold uppercase">Sub Kat</label>
+            <select id="filter-subkategori" onchange="renderDashboard()" class="w-full text-sm">
+              <option value="">Semua</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2">
+          <button onclick="resetFilter()" class="px-3 py-1 text-xs font-bold bg-gray-200 bauhaus-btn"><i class="fa-solid fa-eraser mr-1"></i> Reset</button>
+          <button onclick="loadLaporan()" class="px-3 py-1 text-xs font-bold bg-[#F4D03F] bauhaus-btn"><i class="fa-solid fa-rotate mr-1"></i> Refresh</button>
         </div>
       </div>
 
       <!-- DAFTAR LAPORAN -->
-      <div id="laporan-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
+      <div id="laporan-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
     </section>
 
     <!-- FORM -->
     <section id="view-form" class="hidden">
-      <div class="bg-white border-2 border-black shadow-[4px_4px_0px_0px_#1A1A1A] p-2.5 md:p-4">
-        <div class="flex justify-between items-center mb-2.5 border-b-2 border-black pb-1.5">
-          <h2 class="text-xs md:text-base font-bold uppercase"><i class="fa-solid fa-pen-to-square text-[#2980B9] mr-1"></i>Form Laporan</h2>
-          <button type="button" onclick="switchTab('dashboard')" class="md:hidden text-[10px] font-bold bg-black text-white px-2 py-1">← Kembali</button>
+      <div class="bg-white border-2 border-black shadow-[4px_4px_0px_0px_#1A1A1A] p-3 md:p-5">
+        <div class="flex justify-between items-center mb-3 border-b-2 border-black pb-2">
+          <h2 class="text-sm md:text-base font-bold uppercase"><i class="fa-solid fa-pen-to-square text-[#2980B9] mr-1.5"></i>Form Laporan</h2>
+          <button type="button" onclick="switchTab('dashboard')" class="md:hidden text-xs font-bold bg-black text-white px-2.5 py-1">← Kembali</button>
         </div>
 
-        <form id="laporanForm" onsubmit="submitForm(event)" class="space-y-3">
+        <form id="laporanForm" onsubmit="submitForm(event)" class="space-y-4">
 
           <!-- A. INFORMASI UMUM -->
           <div>
-            <div class="section-header mb-1.5">A. Informasi Umum</div>
-            <div class="grid grid-cols-2 gap-2">
+            <div class="section-header mb-2">A. Informasi Umum</div>
+            <div class="grid grid-cols-2 gap-2.5">
               <div>
-                <label class="block text-[10px] font-bold uppercase mb-0.5">Tanggal</label>
+                <label class="block text-[11px] font-bold uppercase mb-1">Tanggal</label>
                 <input type="date" id="tanggal" required class="w-full">
               </div>
               <div>
-                <label class="block text-[10px] font-bold uppercase mb-0.5">Shift</label>
+                <label class="block text-[11px] font-bold uppercase mb-1">Shift</label>
                 <select id="shift" required class="w-full">
                   <option value="">-- Pilih --</option>
                   <option>Shift 1</option><option>Shift 2</option><option>Shift 3</option><option>Non Shift</option>
                 </select>
               </div>
               <div>
-                <label class="block text-[10px] font-bold uppercase mb-0.5">Unit</label>
+                <label class="block text-[11px] font-bold uppercase mb-1">Unit</label>
                 <select id="unit" onchange="onUnitChange()" required class="w-full">
                   <option value="">-- Pilih --</option>
                 </select>
               </div>
               <div>
-                <label class="block text-[10px] font-bold uppercase mb-0.5">Nama Personel</label>
+                <label class="block text-[11px] font-bold uppercase mb-1">Nama Personel</label>
                 <div id="nama-container">
                   <select id="nama" required class="w-full"><option value="">-- Pilih --</option></select>
                 </div>
               </div>
-              <div class="col-span-2 flex gap-1 -mt-1">
-                <button type="button" onclick="tambahMaster('nama')" class="text-[9px] font-bold bg-[#2980B9] text-white px-2 py-0.5 bauhaus-btn"><i class="fa-solid fa-plus mr-0.5"></i> Nama</button>
-                <button type="button" onclick="editMasterUI('nama')" class="text-[9px] font-bold bg-[#F4D03F] text-black px-2 py-0.5 bauhaus-btn"><i class="fa-solid fa-pen mr-0.5"></i> Edit</button>
+              <div class="col-span-2 flex gap-1.5 -mt-1">
+                <button type="button" onclick="tambahMaster('nama')" class="text-xs font-bold bg-[#2980B9] text-white px-2.5 py-1 bauhaus-btn"><i class="fa-solid fa-plus mr-1"></i> Nama</button>
+                <button type="button" onclick="editMasterUI('nama')" class="text-xs font-bold bg-[#F4D03F] text-black px-2.5 py-1 bauhaus-btn"><i class="fa-solid fa-pen mr-1"></i> Edit</button>
               </div>
 
               <div>
-                <label class="block text-[10px] font-bold uppercase mb-0.5">Lokasi</label>
+                <label class="block text-[11px] font-bold uppercase mb-1">Lokasi</label>
                 <div class="flex gap-1">
-                  <select id="lokasi" required class="w-full text-xs"><option value="">-- Pilih --</option></select>
-                  <button type="button" onclick="tambahMaster('lokasi')" class="bg-[#2980B9] text-white px-1.5 font-bold bauhaus-btn text-xs">+</button>
-                  <button type="button" onclick="editMasterUI('lokasi')" class="bg-[#F4D03F] text-black px-1.5 font-bold bauhaus-btn text-xs"><i class="fa-solid fa-pen"></i></button>
+                  <select id="lokasi" required class="w-full text-sm"><option value="">-- Pilih --</option></select>
+                  <button type="button" onclick="tambahMaster('lokasi')" class="bg-[#2980B9] text-white px-2 font-bold bauhaus-btn text-sm">+</button>
+                  <button type="button" onclick="editMasterUI('lokasi')" class="bg-[#F4D03F] text-black px-2 font-bold bauhaus-btn text-sm"><i class="fa-solid fa-pen"></i></button>
                 </div>
               </div>
               <div>
-                <label class="block text-[10px] font-bold uppercase mb-0.5">Lajur</label>
+                <label class="block text-[11px] font-bold uppercase mb-1">Lajur</label>
                 <div class="flex gap-1">
-                  <select id="lajur" required class="w-full text-xs"><option value="">-- Pilih --</option></select>
-                  <button type="button" onclick="tambahMaster('lajur')" class="bg-[#2980B9] text-white px-1.5 font-bold bauhaus-btn text-xs">+</button>
-                  <button type="button" onclick="editMasterUI('lajur')" class="bg-[#F4D03F] text-black px-1.5 font-bold bauhaus-btn text-xs"><i class="fa-solid fa-pen"></i></button>
+                  <select id="lajur" required class="w-full text-sm"><option value="">-- Pilih --</option></select>
+                  <button type="button" onclick="tambahMaster('lajur')" class="bg-[#2980B9] text-white px-2 font-bold bauhaus-btn text-sm">+</button>
+                  <button type="button" onclick="editMasterUI('lajur')" class="bg-[#F4D03F] text-black px-2 font-bold bauhaus-btn text-sm"><i class="fa-solid fa-pen"></i></button>
                 </div>
               </div>
               <div class="col-span-2">
-                <label class="block text-[10px] font-bold uppercase mb-0.5">STA (Isi Manual)</label>
+                <label class="block text-[11px] font-bold uppercase mb-1">STA (Isi Manual)</label>
                 <input type="text" id="sta" required placeholder="Contoh: 12+500" class="w-full">
               </div>
             </div>
@@ -188,80 +192,80 @@
 
           <!-- B. URAIAN AKTIVITAS -->
           <div>
-            <div class="section-header mb-1.5">B. Uraian Aktivitas</div>
-            <div class="grid grid-cols-2 gap-2">
+            <div class="section-header mb-2">B. Uraian Aktivitas</div>
+            <div class="grid grid-cols-2 gap-2.5">
               <div>
-                <label class="block text-[10px] font-bold uppercase mb-0.5">Waktu</label>
+                <label class="block text-[11px] font-bold uppercase mb-1">Waktu</label>
                 <input type="time" id="waktu" required class="w-full">
               </div>
               <div>
-                <label class="block text-[10px] font-bold uppercase mb-0.5">Kategori</label>
+                <label class="block text-[11px] font-bold uppercase mb-1">Kategori</label>
                 <div class="flex gap-1">
-                  <select id="kategori" onchange="onKategoriChange()" required class="w-full text-xs">
+                  <select id="kategori" onchange="onKategoriChange()" required class="w-full text-sm">
                     <option value="">-- Pilih --</option>
                   </select>
-                  <button type="button" onclick="tambahMaster('kategori')" class="bg-[#2980B9] text-white px-1.5 font-bold bauhaus-btn text-xs">+</button>
-                  <button type="button" onclick="editMasterUI('kategori')" class="bg-[#F4D03F] text-black px-1.5 font-bold bauhaus-btn text-xs"><i class="fa-solid fa-pen"></i></button>
+                  <button type="button" onclick="tambahMaster('kategori')" class="bg-[#2980B9] text-white px-2 font-bold bauhaus-btn text-sm">+</button>
+                  <button type="button" onclick="editMasterUI('kategori')" class="bg-[#F4D03F] text-black px-2 font-bold bauhaus-btn text-sm"><i class="fa-solid fa-pen"></i></button>
                 </div>
               </div>
               <div class="col-span-2">
-                <div class="flex justify-between items-center mb-1">
-                  <label class="text-[10px] font-bold uppercase">Sub Kategori <span class="text-[8px] font-normal">(Multi Pilih)</span></label>
-                  <div class="flex gap-1">
-                    <button type="button" onclick="tambahMaster('subKategori')" class="text-[9px] font-bold bg-[#2980B9] text-white px-1.5 py-0.5 bauhaus-btn"><i class="fa-solid fa-plus mr-0.5"></i> Sub</button>
-                    <button type="button" onclick="editMasterUI('subKategori')" class="text-[9px] font-bold bg-[#F4D03F] text-black px-1.5 py-0.5 bauhaus-btn"><i class="fa-solid fa-pen mr-0.5"></i> Edit</button>
+                <div class="flex justify-between items-center mb-1.5">
+                  <label class="text-[11px] font-bold uppercase">Sub Kategori <span class="text-[10px] font-normal">(Multi Pilih)</span></label>
+                  <div class="flex gap-1.5">
+                    <button type="button" onclick="tambahMaster('subKategori')" class="text-[10px] font-bold bg-[#2980B9] text-white px-2 py-0.5 bauhaus-btn"><i class="fa-solid fa-plus mr-0.5"></i> Sub</button>
+                    <button type="button" onclick="editMasterUI('subKategori')" class="text-[10px] font-bold bg-[#F4D03F] text-black px-2 py-0.5 bauhaus-btn"><i class="fa-solid fa-pen mr-0.5"></i> Edit</button>
                   </div>
                 </div>
-                <div id="subkategori-container" class="border-2 border-black p-2 grid grid-cols-2 gap-1.5 bg-[#F4F1EA] max-h-36 overflow-y-auto">
-                  <span class="text-xs text-gray-500 col-span-2">Pilih Kategori dulu</span>
+                <div id="subkategori-container" class="border-2 border-black p-2 grid grid-cols-2 gap-1.5 bg-[#F4F1EA] max-h-40 overflow-y-auto">
+                  <span class="text-sm text-gray-500 col-span-2">Pilih Kategori dulu</span>
                 </div>
               </div>
               <div class="col-span-2">
-                <label class="block text-[10px] font-bold uppercase mb-0.5">Keterangan</label>
+                <label class="block text-[11px] font-bold uppercase mb-1">Keterangan</label>
                 <textarea id="keterangan" rows="2" required class="w-full"></textarea>
               </div>
               <div class="col-span-2">
-                <label class="block text-[10px] font-bold uppercase mb-0.5">Foto Aktivitas (Maks 2, Kompres Otomatis)</label>
-                <input type="file" id="fotoInput" accept="image/*" multiple onchange="handleFoto(this)" class="w-full text-xs">
-                <div id="foto-preview" class="flex space-x-2 mt-1.5"></div>
+                <label class="block text-[11px] font-bold uppercase mb-1">Foto Aktivitas (Maks 2, Kompres Otomatis)</label>
+                <input type="file" id="fotoInput" accept="image/*" multiple onchange="handleFoto(this)" class="w-full text-sm">
+                <div id="foto-preview" class="flex space-x-2 mt-2"></div>
               </div>
             </div>
           </div>
 
           <!-- C. KHUSUS DEREK -->
           <div id="derek-section" class="hidden">
-            <div class="section-header mb-1.5" style="background:#E74C3C; color:#FFF;">C. Khusus Unit Derek</div>
-            <div class="grid grid-cols-2 gap-2">
+            <div class="section-header mb-2" style="background:#E74C3C; color:#FFF;">C. Khusus Unit Derek</div>
+            <div class="grid grid-cols-2 gap-2.5">
               <div>
-                <label class="block text-[10px] font-bold uppercase mb-0.5">Derek Digunakan</label>
+                <label class="block text-[11px] font-bold uppercase mb-1">Derek Digunakan</label>
                 <select id="derekJenis" class="w-full">
                   <option value="">-- Pilih --</option>
                   <option>Kecil</option><option>Besar</option>
                 </select>
               </div>
               <div>
-                <label class="block text-[10px] font-bold uppercase mb-0.5">Waktu Tiba</label>
+                <label class="block text-[11px] font-bold uppercase mb-1">Waktu Tiba</label>
                 <input type="time" id="derekTiba" class="w-full">
               </div>
               <div>
-                <label class="block text-[10px] font-bold uppercase mb-0.5">Waktu Selesai</label>
+                <label class="block text-[11px] font-bold uppercase mb-1">Waktu Selesai</label>
                 <input type="time" id="derekSelesai" class="w-full">
               </div>
               <div>
-                <label class="block text-[10px] font-bold uppercase mb-0.5">KM Awal</label>
+                <label class="block text-[11px] font-bold uppercase mb-1">KM Awal</label>
                 <input type="number" id="derekKmAwal" class="w-full">
               </div>
               <div class="col-span-2">
-                <label class="block text-[10px] font-bold uppercase mb-0.5">KM Akhir</label>
+                <label class="block text-[11px] font-bold uppercase mb-1">KM Akhir</label>
                 <input type="number" id="derekKmAkhir" class="w-full">
               </div>
             </div>
           </div>
 
           <!-- TOMBOL SUBMIT -->
-          <div class="flex justify-end gap-1.5 pt-2 border-t-2 border-black">
-            <button type="reset" onclick="resetForm()" class="px-3 py-1.5 text-[10px] font-bold bg-gray-200 bauhaus-btn">RESET</button>
-            <button type="submit" id="submitBtn" class="px-5 py-1.5 text-[10px] font-bold bg-[#2980B9] text-white bauhaus-btn">
+          <div class="flex justify-end gap-2 pt-2 border-t-2 border-black">
+            <button type="reset" onclick="resetForm()" class="px-4 py-2 text-xs font-bold bg-gray-200 bauhaus-btn">RESET</button>
+            <button type="submit" id="submitBtn" class="px-6 py-2 text-xs font-bold bg-[#2980B9] text-white bauhaus-btn">
               <i class="fa-solid fa-paper-plane mr-1"></i> KIRIM
             </button>
           </div>
@@ -270,8 +274,8 @@
     </section>
   </main>
 
-  <!-- FLOATING BUTTON -->
-  <button onclick="switchTab('form')" id="fab-btn" class="fab w-13 h-13 rounded-full flex items-center justify-center text-lg font-bold" title="Isi Laporan">
+  <!-- FLOATING BUTTON DIPERBESAR -->
+  <button onclick="switchTab('form')" id="fab-btn" class="fab rounded-full flex items-center justify-center text-2xl font-bold" title="Isi Laporan">
     <i class="fa-solid fa-plus"></i>
   </button>
 
@@ -281,7 +285,41 @@
     let laporanData = [];
     let fotoBase64List = [];
 
+    // ============ JAM & TANGGAL GMT+8 ============
+    function getTodayGMT8() {
+      const now = new Date();
+      // Waktu GMT+8 (WITA)
+      const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
+      const gmt8 = new Date(utc + (8 * 3600000));
+      return gmt8.toISOString().split('T')[0];
+    }
+
+    function updateClock() {
+      const now = new Date();
+      const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
+      const gmt8 = new Date(utc + (8 * 3600000));
+      const hh = String(gmt8.getHours()).padStart(2, '0');
+      const mm = String(gmt8.getMinutes()).padStart(2, '0');
+      const ss = String(gmt8.getSeconds()).padStart(2, '0');
+      document.getElementById('digital-clock').innerText = `${hh}:${mm}:${ss}`;
+
+      const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      const dayName = days[gmt8.getDay()];
+      const dateStr = `${dayName}, ${gmt8.getDate()} ${months[gmt8.getMonth()]} ${gmt8.getFullYear()}`;
+      document.getElementById('today-date').innerText = dateStr;
+    }
+
     window.onload = async () => {
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      // Set default tanggal hari ini (GMT+8) untuk form dan filter
+      const todayStr = getTodayGMT8();
+      document.getElementById('tanggal').value = todayStr;
+      document.getElementById('filter-date-start').value = todayStr;
+      document.getElementById('filter-date-end').value = todayStr;
+
       switchTab('dashboard');
       await fetchMaster();
       await loadLaporan();
@@ -302,7 +340,8 @@
         if (!json.success) throw new Error(json.error || json.message || 'Error server');
         masterData = json.data;
         populateStaticDropdowns();
-        populateFilterOptions();
+        populateFilterUnits();
+        populateFilterKatSub();
       } catch (e) {
         console.error(e);
         Swal.fire({ icon: 'error', title: 'Gagal Memuat Master', text: e.message });
@@ -316,38 +355,75 @@
       laj.innerHTML = '<option value="">-- Pilih --</option>' + (masterData.lajur || []).map(l => `<option>${l}</option>`).join('');
 
       const unitSelect = document.getElementById('unit');
-      const prevUnit = unitSelect.value;
       unitSelect.innerHTML = '<option value="">-- Pilih --</option>' +
         (masterData.units || []).map(u => `<option value="${u}">${u}</option>`).join('');
-      if (prevUnit) unitSelect.value = prevUnit;
     }
 
-    function populateFilterOptions() {
+    // ============ FILTER DASHBOARD ============
+    // Unit filter: gabungkan semua unit "Patroli XX" menjadi 1 opsi "Patroli"
+    function populateFilterUnits() {
       const unitFilter = document.getElementById('filter-unit');
-      const prevUnit = unitFilter.value;
-      unitFilter.innerHTML = '<option value="">Semua</option>' +
-        (masterData.units || []).map(u => `<option value="${u}">${u}</option>`).join('');
-      if (prevUnit) unitFilter.value = prevUnit;
+      const prev = unitFilter.value;
+      const uniqueGroups = new Set();
 
+      (masterData.units || []).forEach(u => {
+        if (u.toLowerCase().includes('patroli')) uniqueGroups.add('Patroli');
+        else uniqueGroups.add(u);
+      });
+
+      unitFilter.innerHTML = '<option value="">Semua</option>' +
+        Array.from(uniqueGroups).map(u => `<option value="${u}">${u}</option>`).join('');
+      if (prev) unitFilter.value = prev;
+    }
+
+    function onFilterUnitChange() {
+      populateFilterKatSub();
+      renderDashboard();
+    }
+
+    function populateFilterKatSub() {
+      const unitFilter = document.getElementById('filter-unit').value;
       const katFilter = document.getElementById('filter-kategori');
       const subFilter = document.getElementById('filter-subkategori');
-      const katSet = new Set();
-      const subSet = new Set();
 
-      const selectedUnit = unitFilter.value;
-      const unitsToScan = selectedUnit ? [selectedUnit] : (masterData.units || []);
+      const katList = [];
+      const subMap = {};
+
+      const unitsToScan = unitFilter
+        ? (masterData.units || []).filter(u => unitFilter === 'Patroli' ? u.toLowerCase().includes('patroli') : u === unitFilter)
+        : (masterData.units || []);
+
       unitsToScan.forEach(u => {
-        (masterData.kategori[u] || []).forEach(k => katSet.add(k));
-        const subMap = masterData.subKategori[u] || {};
-        Object.values(subMap).forEach(arr => arr.forEach(s => subSet.add(s)));
+        (masterData.kategori[u] || []).forEach(k => {
+          if (!katList.includes(k)) katList.push(k);
+        });
+        const sm = masterData.subKategori[u] || {};
+        Object.keys(sm).forEach(k => {
+          if (!subMap[k]) subMap[k] = new Set();
+          sm[k].forEach(s => subMap[k].add(s));
+        });
       });
 
       const prevKat = katFilter.value;
       const prevSub = subFilter.value;
-      katFilter.innerHTML = '<option value="">Semua</option>' + Array.from(katSet).sort().map(k => `<option>${k}</option>`).join('');
-      subFilter.innerHTML = '<option value="">Semua</option>' + Array.from(subSet).sort().map(s => `<option>${s}</option>`).join('');
-      if (prevKat) katFilter.value = prevKat;
-      if (prevSub) subFilter.value = prevSub;
+
+      katFilter.innerHTML = '<option value="">Semua</option>' + katList.map(k => `<option value="${k}">${k}</option>`).join('');
+
+      // Sub kategori mengikuti kategori yang dipilih; jika belum pilih kategori, tampilkan semua sub yang tersedia
+      const selectedKat = prevKat && katList.includes(prevKat) ? prevKat : '';
+      let subList = [];
+      if (selectedKat) {
+        subList = subMap[selectedKat] ? Array.from(subMap[selectedKat]).sort() : [];
+      } else {
+        const allSubs = new Set();
+        Object.values(subMap).forEach(st => st.forEach(s => allSubs.add(s)));
+        subList = Array.from(allSubs).sort();
+      }
+
+      subFilter.innerHTML = '<option value="">Semua</option>' + subList.map(s => `<option value="${s}">${s}</option>`).join('');
+
+      if (prevKat && katList.includes(prevKat)) katFilter.value = prevKat;
+      if (prevSub && subList.includes(prevSub)) subFilter.value = prevSub;
     }
 
     // ============ FORM LOGIC ============
@@ -359,7 +435,7 @@
 
       derekSection.classList.toggle('hidden', !unit.toLowerCase().includes('derek'));
       katSelect.innerHTML = '<option value="">-- Pilih --</option>';
-      document.getElementById('subkategori-container').innerHTML = '<span class="text-xs text-gray-500 col-span-2">Pilih Kategori dulu</span>';
+      document.getElementById('subkategori-container').innerHTML = '<span class="text-sm text-gray-500 col-span-2">Pilih Kategori dulu</span>';
 
       if (!unit) {
         namaContainer.innerHTML = `<select id="nama" required class="w-full"><option value="">-- Pilih --</option></select>`;
@@ -370,8 +446,8 @@
       if (unit.toLowerCase().includes('patroli')) {
         namaContainer.innerHTML = `
           <div class="grid grid-cols-1 gap-1">
-            <select id="nama1" required class="w-full text-xs"><option value="">Nama 1</option>${names.map(n => `<option>${n}</option>`).join('')}</select>
-            <select id="nama2" class="w-full text-xs"><option value="">Nama 2 (Opsional)</option>${names.map(n => `<option>${n}</option>`).join('')}</select>
+            <select id="nama1" required class="w-full text-sm"><option value="">Nama 1</option>${names.map(n => `<option>${n}</option>`).join('')}</select>
+            <select id="nama2" class="w-full text-sm"><option value="">Nama 2 (Opsional)</option>${names.map(n => `<option>${n}</option>`).join('')}</select>
           </div>`;
       } else {
         namaContainer.innerHTML = `<select id="nama" required class="w-full"><option value="">-- Pilih --</option>${names.map(n => `<option>${n}</option>`).join('')}</select>`;
@@ -388,19 +464,19 @@
       container.innerHTML = '';
 
       if (!kat) {
-        container.innerHTML = '<span class="text-xs text-gray-500 col-span-2">Pilih Kategori dulu</span>';
+        container.innerHTML = '<span class="text-sm text-gray-500 col-span-2">Pilih Kategori dulu</span>';
         return;
       }
 
       let subs = masterData.subKategori[unit]?.[kat] || [];
       if (subs.length === 0) {
-        container.innerHTML = '<span class="text-xs text-gray-500 col-span-2">Belum ada sub kategori. Silakan tambah.</span>';
+        container.innerHTML = '<span class="text-sm text-gray-500 col-span-2">Belum ada sub kategori. Silakan tambah.</span>';
         return;
       }
 
       subs.forEach(s => {
         container.innerHTML += `
-          <label class="flex items-center space-x-1.5 text-xs bg-white p-1.5 border border-black cursor-pointer">
+          <label class="flex items-center space-x-1.5 text-sm bg-white p-2 border border-black cursor-pointer">
             <input type="checkbox" name="subkat" value="${s}" class="rounded-none text-blue-600">
             <span class="truncate">${s}</span>
           </label>`;
@@ -437,6 +513,7 @@
         await fetchMaster();
         if (['nama', 'kategori'].includes(field)) onUnitChange();
         if (field === 'subKategori') onKategoriChange();
+        populateFilterKatSub();
         Swal.fire('Berhasil', 'Data ditambahkan', 'success');
       } else Swal.fire('Gagal', result.message, 'error');
     }
@@ -470,6 +547,7 @@
         await fetchMaster();
         if (['nama', 'kategori'].includes(field)) onUnitChange();
         if (field === 'subKategori') onKategoriChange();
+        populateFilterKatSub();
         Swal.fire('Berhasil', 'Data diubah', 'success');
       } else Swal.fire('Gagal', result.message, 'error');
     }
@@ -493,7 +571,7 @@
             canvas.getContext('2d').drawImage(img, 0, 0, width, height);
             const compressed = canvas.toDataURL('image/jpeg', 0.7);
             fotoBase64List.push(compressed);
-            preview.innerHTML += `<div class="relative w-14 h-14 border-2 border-black shadow-[2px_2px_0px_0px_#1A1A1A]"><img src="${compressed}" class="w-full h-full object-cover"><span class="absolute bottom-0 right-0 bg-black text-white text-[8px] px-1">${idx + 1}</span></div>`;
+            preview.innerHTML += `<div class="relative w-16 h-16 border-2 border-black shadow-[2px_2px_0px_0px_#1A1A1A]"><img src="${compressed}" class="w-full h-full object-cover"><span class="absolute bottom-0 right-0 bg-black text-white text-[10px] px-1">${idx + 1}</span></div>`;
           };
           img.src = e.target.result;
         };
@@ -560,10 +638,11 @@
 
     function resetForm() {
       document.getElementById('laporanForm').reset();
+      document.getElementById('tanggal').value = getTodayGMT8();
       document.getElementById('foto-preview').innerHTML = '';
       document.getElementById('fotoInput').value = '';
       document.getElementById('derek-section').classList.add('hidden');
-      document.getElementById('subkategori-container').innerHTML = '<span class="text-xs text-gray-500 col-span-2">Pilih Kategori dulu</span>';
+      document.getElementById('subkategori-container').innerHTML = '<span class="text-sm text-gray-500 col-span-2">Pilih Kategori dulu</span>';
       fotoBase64List = [];
     }
 
@@ -578,12 +657,13 @@
     }
 
     function resetFilter() {
-      document.getElementById('filter-date-start').value = '';
-      document.getElementById('filter-date-end').value = '';
+      const todayStr = getTodayGMT8();
+      document.getElementById('filter-date-start').value = todayStr;
+      document.getElementById('filter-date-end').value = todayStr;
       document.getElementById('filter-unit').value = '';
       document.getElementById('filter-kategori').value = '';
       document.getElementById('filter-subkategori').value = '';
-      populateFilterOptions();
+      populateFilterKatSub();
       renderDashboard();
     }
 
@@ -601,25 +681,32 @@
       const katFilter = document.getElementById('filter-kategori').value;
       const subFilter = document.getElementById('filter-subkategori').value;
 
-      populateFilterOptions();
+      populateFilterKatSub();
 
       let filtered = laporanData.filter(item => {
         const matchStart = !dateStart || item.tanggal >= dateStart;
         const matchEnd = !dateEnd || item.tanggal <= dateEnd;
-        const matchUnit = !unitFilter || item.unit === unitFilter;
+
+        // Khusus filter Patroli: cocokkan semua unit yang mengandung "patroli"
+        let matchUnit = true;
+        if (unitFilter) {
+          if (unitFilter === 'Patroli') matchUnit = (item.unit || '').toLowerCase().includes('patroli');
+          else matchUnit = item.unit === unitFilter;
+        }
+
         const matchKat = !katFilter || (item.kategori && item.kategori.split(',').map(s => s.trim()).includes(katFilter));
         const matchSub = !subFilter || (item.subKategori && item.subKategori.split(',').map(s => s.trim()).includes(subFilter));
         return matchStart && matchEnd && matchUnit && matchKat && matchSub;
       });
 
       document.getElementById('stat-total').innerText = filtered.length;
-      const today = new Date().toISOString().split('T')[0];
+      const today = getTodayGMT8();
       document.getElementById('stat-today').innerText = filtered.filter(f => f.tanggal === today).length;
 
       const list = document.getElementById('laporan-list');
       list.innerHTML = '';
       if (filtered.length === 0) {
-        list.innerHTML = '<div class="col-span-full text-center text-gray-500 py-6 font-bold text-xs uppercase border-2 border-dashed border-black bg-white p-3">Belum ada laporan.</div>';
+        list.innerHTML = '<div class="col-span-full text-center text-gray-500 py-8 font-bold text-sm uppercase border-2 border-dashed border-black bg-white p-4">Belum ada laporan.</div>';
         return;
       }
 
@@ -627,20 +714,20 @@
         const fotoUrls = [item.foto1, item.foto2].filter(Boolean);
         const fotoHtml = fotoUrls.map(url => {
           const thumb = toThumbUrl(url);
-          return `<a href="${url}" target="_blank"><img src="${thumb}" onerror="this.src='https://via.placeholder.com/150?text=Foto'" class="w-12 h-12 object-cover border-2 border-black shadow-[2px_2px_0px_0px_#1A1A1A]"></a>`;
+          return `<a href="${url}" target="_blank"><img src="${thumb}" onerror="this.src='https://via.placeholder.com/150?text=Foto'" class="w-14 h-14 object-cover border-2 border-black shadow-[2px_2px_0px_0px_#1A1A1A]"></a>`;
         }).join('');
         list.innerHTML += `
-          <div class="bg-white border-2 border-black shadow-[3px_3px_0px_0px_#1A1A1A] p-2.5 border-l-8 border-l-[#2980B9]">
-            <div class="flex justify-between items-start mb-1">
-              <span class="bg-[#F4D03F] text-black text-[9px] font-bold px-1.5 py-0.5 border border-black">${item.unit}</span>
-              <span class="text-[9px] font-bold text-gray-600">${item.tanggal} • ${item.shift}</span>
+          <div class="bg-white border-2 border-black shadow-[3px_3px_0px_0px_#1A1A1A] p-3 border-l-8 border-l-[#2980B9]">
+            <div class="flex justify-between items-start mb-1.5">
+              <span class="bg-[#F4D03F] text-black text-xs font-bold px-2 py-0.5 border border-black">${item.unit}</span>
+              <span class="text-xs font-bold text-gray-700">${item.tanggal} • ${item.shift}</span>
             </div>
-            <h4 class="font-bold text-xs text-gray-900 uppercase">${item.kategori || '-'}</h4>
-            <p class="text-[10px] font-semibold text-[#2980B9] mb-0.5">${item.subKategori || ''}</p>
-            <p class="text-[11px] text-gray-700 mb-0.5"><i class="fa-solid fa-user mr-1 text-gray-500"></i> ${item.nama || '-'}</p>
-            <p class="text-[11px] text-gray-700 mb-1"><i class="fa-solid fa-location-dot mr-1 text-gray-500"></i> ${item.lokasi} (${item.lajur}) • STA: ${item.sta}</p>
-            <p class="text-[11px] text-gray-800 mt-1 bg-[#F4F1EA] p-1.5 border border-black">${item.keterangan}</p>
-            ${fotoHtml ? `<div class="flex space-x-1.5 mt-1.5">${fotoHtml}</div>` : ''}
+            <h4 class="font-bold text-sm text-gray-900 uppercase">${item.kategori || '-'}</h4>
+            <p class="text-xs font-semibold text-[#2980B9] mb-1">${item.subKategori || ''}</p>
+            <p class="text-sm text-gray-700 mb-0.5"><i class="fa-solid fa-user mr-1 text-gray-500"></i> ${item.nama || '-'}</p>
+            <p class="text-sm text-gray-700 mb-1"><i class="fa-solid fa-location-dot mr-1 text-gray-500"></i> ${item.lokasi} (${item.lajur}) • STA: ${item.sta}</p>
+            <p class="text-sm text-gray-800 mt-1.5 bg-[#F4F1EA] p-2 border border-black">${item.keterangan}</p>
+            ${fotoHtml ? `<div class="flex space-x-2 mt-2">${fotoHtml}</div>` : ''}
           </div>`;
       });
     }
