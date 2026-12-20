@@ -10,7 +10,7 @@
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <style>
     body { font-family: 'Space Grotesk', sans-serif; background-color: #F4F1EA; color: #1A1A1A; }
-    .clock-font { font-family: 'JetBrains Mono', monospace; letter-spacing: 0.05em; }
+    .clock-font { font-family: 'JetBrains Mono', monospace; letter-spacing: 0.04em; }
     .bauhaus-btn { border: 2px solid #1A1A1A; box-shadow: 3px 3px 0px 0px #1A1A1A; transition: all 0.1s; }
     .bauhaus-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0px 0px #1A1A1A; }
     .fab {
@@ -32,27 +32,30 @@
       box-shadow: 2px 2px 0px 0px #2980B9;
     }
     .section-header {
-      background: #1A1A1A; color: #F4D03F; padding: 6px 10px;
-      font-weight: 700; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em;
+      background: #1A1A1A; color: #F4D03F; padding: 5px 10px;
+      font-weight: 700; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em;
     }
   </style>
 </head>
 <body class="min-h-screen pb-24">
 
-  <!-- HEADER TERPUSAT + JAM DIGITAL + TANGGAL GMT+8 -->
+  <!-- HEADER COMPACT: JUDUL KECIL DI HP, JAM & TANGGAL 1 BARIS -->
   <header class="bg-[#1A1A1A] text-white sticky top-0 z-40 border-b-4 border-[#F4D03F] shadow-md">
-    <div class="max-w-6xl mx-auto px-3 py-3 flex flex-col items-center text-center">
-      <div class="flex items-center space-x-2 mb-1">
-        <div class="w-7 h-7 bg-[#E74C3C] flex items-center justify-center border-2 border-white">
-          <i class="fa-solid fa-road text-white text-sm"></i>
+    <div class="max-w-6xl mx-auto px-3 py-2 flex flex-col items-center text-center">
+      <!-- Judul: lebih kecil di HP (text-[10px]), normal di desktop -->
+      <div class="flex items-center space-x-1.5 mb-1">
+        <div class="w-5 h-5 bg-[#E74C3C] flex items-center justify-center border border-white flex-shrink-0">
+          <i class="fa-solid fa-road text-white text-[9px]"></i>
         </div>
-        <h1 class="font-bold text-sm md:text-lg tracking-wide leading-tight">
-          LAPORAN AKTIVITAS<br class="md:hidden"> LAYANAN LALU LINTAS JALAN TOL
+        <h1 class="font-bold text-[10px] md:text-base tracking-wide leading-tight uppercase">
+          Laporan Aktivitas Layanan Lalu Lintas Jalan Tol
         </h1>
       </div>
-      <div class="flex flex-col md:flex-row items-center justify-center gap-1 md:gap-4 mt-1">
-        <div class="clock-font text-[#F4D03F] text-lg md:text-xl font-bold" id="digital-clock">00:00:00</div>
-        <div class="text-[11px] md:text-sm text-gray-300 font-semibold" id="today-date">-</div>
+      <!-- Jam & Tanggal 1 BARIS seperti desktop -->
+      <div class="flex items-center justify-center gap-2 md:gap-4">
+        <div class="clock-font text-[#F4D03F] text-xs md:text-xl font-bold" id="digital-clock">00:00:00</div>
+        <span class="text-gray-600 text-xs">|</span>
+        <div class="text-[10px] md:text-sm text-gray-300 font-semibold" id="today-date">-</div>
       </div>
       <div class="hidden md:flex space-x-2 mt-2">
         <button onclick="switchTab('dashboard')" id="btn-dashboard" class="px-3 py-1 text-xs font-bold bg-white text-black bauhaus-btn">DASHBOARD</button>
@@ -289,7 +292,6 @@
     let laporanData = [];
     let fotoBase64List = [];
 
-    // ============ JAM & TANGGAL GMT+8 ============
     function getTodayGMT8() {
       const now = new Date();
       const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
@@ -359,7 +361,6 @@
         (masterData.units || []).map(u => `<option value="${u}">${u}</option>`).join('');
     }
 
-    // ============ FILTER DASHBOARD ============
     function populateFilterUnits() {
       const unitFilter = document.getElementById('filter-unit');
       const prev = unitFilter.value;
