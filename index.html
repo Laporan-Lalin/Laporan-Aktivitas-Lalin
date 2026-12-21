@@ -41,6 +41,11 @@
     .rekap-table tr.kat-row:hover { background: #F4D03F; }
     .rekap-table tr.sub-row { background: #F4F1EA; font-weight: 500; font-size: 0.72rem; }
     .rekap-table tr.sub-row td:first-child { padding-left: 22px; }
+    .unit-block-title {
+      background: #2980B9; color: #FFF; font-weight: 700;
+      padding: 6px 10px; border: 2px solid #1A1A1A; border-bottom: none;
+      font-size: 0.85rem; text-transform: uppercase;
+    }
   </style>
 </head>
 <body class="min-h-screen pb-24">
@@ -70,65 +75,134 @@
 
   <main class="max-w-6xl mx-auto p-3 md:p-4">
 
-    <!-- DASHBOARD REKAP TABEL -->
+    <!-- ================= DASHBOARD (2 TAB: DETAIL & REKAP) ================= -->
     <section id="view-dashboard" class="hidden">
-      <!-- Filter: Tahun, Tampilan, Unit, Kategori -->
-      <div class="bg-white p-3 border-2 border-black shadow-[3px_3px_0px_0px_#1A1A1A] mb-3">
-        <div class="grid grid-cols-2 gap-2 mb-2">
-          <div>
-            <label class="text-[11px] font-bold uppercase">Tahun</label>
-            <select id="filter-tahun" onchange="renderRekap()" class="w-full text-sm"></select>
-          </div>
-          <div>
-            <label class="text-[11px] font-bold uppercase">Tampilan</label>
-            <select id="filter-periode" onchange="renderRekap()" class="w-full text-sm">
-              <option value="bulanan">Bulanan (12 Bulan)</option>
-              <option value="tahunan">Tahunan</option>
-            </select>
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-2 mb-2">
-          <div>
-            <label class="text-[11px] font-bold uppercase">Unit</label>
-            <select id="filter-unit" onchange="onFilterUnitChange()" class="w-full text-sm">
-              <option value="">Semua Unit</option>
-            </select>
-          </div>
-          <div>
-            <label class="text-[11px] font-bold uppercase">Kategori</label>
-            <select id="filter-kategori" onchange="renderRekap()" class="w-full text-sm">
-              <option value="">Semua Kategori</option>
-            </select>
-          </div>
-        </div>
-        <div class="flex justify-end gap-2">
-          <button onclick="resetFilter()" class="px-3 py-1 text-xs font-bold bg-gray-200 bauhaus-btn"><i class="fa-solid fa-eraser mr-1"></i> Reset</button>
-          <button onclick="loadLaporan()" class="px-3 py-1 text-xs font-bold bg-[#F4D03F] bauhaus-btn"><i class="fa-solid fa-rotate mr-1"></i> Refresh</button>
-        </div>
+
+      <!-- Sub-tab Dashboard -->
+      <div class="flex gap-2 mb-3">
+        <button onclick="switchDashTab('detail')" id="dash-tab-detail" class="flex-1 px-3 py-2 text-xs font-bold bg-white text-black bauhaus-btn">
+          <i class="fa-solid fa-list mr-1"></i> DETAIL LAPORAN
+        </button>
+        <button onclick="switchDashTab('rekap')" id="dash-tab-rekap" class="flex-1 px-3 py-2 text-xs font-bold bg-white text-black bauhaus-btn">
+          <i class="fa-solid fa-table mr-1"></i> REKAP TABEL
+        </button>
       </div>
 
-      <!-- Total Singkat -->
-      <div class="grid grid-cols-2 gap-2.5 mb-3">
-        <div class="bg-[#2980B9] text-white p-3 border-2 border-black shadow-[3px_3px_0px_0px_#1A1A1A] flex items-center justify-between">
-          <div>
-            <p class="text-[11px] uppercase font-bold opacity-90">Total Kejadian</p>
-            <p id="stat-total" class="text-2xl font-bold leading-none mt-1">0</p>
+      <!-- ===== DASHBOARD DETAIL (TAMPILAN LAMA) ===== -->
+      <div id="dash-view-detail">
+        <div class="grid grid-cols-2 gap-2.5 mb-3">
+          <div class="bg-[#2980B9] text-white p-3 border-2 border-black shadow-[3px_3px_0px_0px_#1A1A1A] flex items-center justify-between">
+            <div>
+              <p class="text-[11px] uppercase font-bold opacity-90">Total Laporan</p>
+              <p id="stat-total" class="text-2xl font-bold leading-none mt-1">0</p>
+            </div>
+            <i class="fa-solid fa-list-check text-2xl opacity-75"></i>
           </div>
-          <i class="fa-solid fa-list-check text-2xl opacity-75"></i>
-        </div>
-        <div class="bg-[#E74C3C] text-white p-3 border-2 border-black shadow-[3px_3px_0px_0px_#1A1A1A] flex items-center justify-between">
-          <div>
-            <p class="text-[11px] uppercase font-bold opacity-90">Total Kategori</p>
-            <p id="stat-kategori" class="text-2xl font-bold leading-none mt-1">0</p>
+          <div class="bg-[#E74C3C] text-white p-3 border-2 border-black shadow-[3px_3px_0px_0px_#1A1A1A] flex items-center justify-between">
+            <div>
+              <p class="text-[11px] uppercase font-bold opacity-90">Laporan Hari Ini</p>
+              <p id="stat-today" class="text-2xl font-bold leading-none mt-1">0</p>
+            </div>
+            <i class="fa-solid fa-calendar-day text-2xl opacity-75"></i>
           </div>
-          <i class="fa-solid fa-layer-group text-2xl opacity-75"></i>
         </div>
+
+        <div class="bg-white p-3 border-2 border-black shadow-[3px_3px_0px_0px_#1A1A1A] mb-3">
+          <div class="grid grid-cols-2 gap-2 mb-2">
+            <div>
+              <label class="text-[11px] font-bold uppercase">Tgl Awal</label>
+              <input type="date" id="filter-date-start" onchange="renderDashboard()" class="w-full text-sm">
+            </div>
+            <div>
+              <label class="text-[11px] font-bold uppercase">Tgl Akhir</label>
+              <input type="date" id="filter-date-end" onchange="renderDashboard()" class="w-full text-sm">
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 mb-2">
+            <div>
+              <label class="text-[11px] font-bold uppercase">Unit</label>
+              <select id="filter-unit" onchange="onFilterUnitChange()" class="w-full text-sm">
+                <option value="">Semua</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[11px] font-bold uppercase">Kategori</label>
+              <select id="filter-kategori" onchange="renderDashboard()" class="w-full text-sm">
+                <option value="">Semua</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[11px] font-bold uppercase">Sub Kat</label>
+              <select id="filter-subkategori" onchange="renderDashboard()" class="w-full text-sm">
+                <option value="">Semua</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex justify-end gap-2">
+            <button onclick="resetFilter()" class="px-3 py-1 text-xs font-bold bg-gray-200 bauhaus-btn"><i class="fa-solid fa-eraser mr-1"></i> Reset</button>
+            <button onclick="loadLaporan()" class="px-3 py-1 text-xs font-bold bg-[#F4D03F] bauhaus-btn"><i class="fa-solid fa-rotate mr-1"></i> Refresh</button>
+          </div>
+        </div>
+
+        <div id="laporan-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       </div>
 
-      <!-- Tabel Rekap -->
-      <div class="bg-white border-2 border-black shadow-[3px_3px_0px_0px_#1A1A1A] overflow-x-auto">
-        <div id="rekap-table-container"></div>
+      <!-- ===== DASHBOARD REKAP TABEL (BARU, PER UNIT) ===== -->
+      <div id="dash-view-rekap" class="hidden">
+        <div class="bg-white p-3 border-2 border-black shadow-[3px_3px_0px_0px_#1A1A1A] mb-3">
+          <div class="grid grid-cols-2 gap-2 mb-2">
+            <div>
+              <label class="text-[11px] font-bold uppercase">Tahun</label>
+              <select id="rekap-tahun" onchange="renderRekap()" class="w-full text-sm"></select>
+            </div>
+            <div>
+              <label class="text-[11px] font-bold uppercase">Tampilan</label>
+              <select id="rekap-periode" onchange="renderRekap()" class="w-full text-sm">
+                <option value="bulanan">Bulanan (12 Bulan)</option>
+                <option value="tahunan">Tahunan</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 mb-2">
+            <div>
+              <label class="text-[11px] font-bold uppercase">Unit</label>
+              <select id="rekap-unit" onchange="renderRekap()" class="w-full text-sm">
+                <option value="">Semua Unit (Per Blok)</option>
+              </select>
+            </div>
+            <div>
+              <label class="text-[11px] font-bold uppercase">Kategori</label>
+              <select id="rekap-kategori" onchange="renderRekap()" class="w-full text-sm">
+                <option value="">Semua Kategori</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex justify-end gap-2">
+            <button onclick="resetRekapFilter()" class="px-3 py-1 text-xs font-bold bg-gray-200 bauhaus-btn"><i class="fa-solid fa-eraser mr-1"></i> Reset</button>
+            <button onclick="loadLaporan()" class="px-3 py-1 text-xs font-bold bg-[#F4D03F] bauhaus-btn"><i class="fa-solid fa-rotate mr-1"></i> Refresh</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 mb-3">
+          <div class="bg-[#2980B9] text-white p-3 border-2 border-black shadow-[3px_3px_0px_0px_#1A1A1A] flex items-center justify-between">
+            <div>
+              <p class="text-[11px] uppercase font-bold opacity-90">Total Kejadian</p>
+              <p id="rekap-stat-total" class="text-2xl font-bold leading-none mt-1">0</p>
+            </div>
+            <i class="fa-solid fa-list-check text-2xl opacity-75"></i>
+          </div>
+          <div class="bg-[#E74C3C] text-white p-3 border-2 border-black shadow-[3px_3px_0px_0px_#1A1A1A] flex items-center justify-between">
+            <div>
+              <p class="text-[11px] uppercase font-bold opacity-90">Jumlah Unit Tampil</p>
+              <p id="rekap-stat-unit" class="text-2xl font-bold leading-none mt-1">0</p>
+            </div>
+            <i class="fa-solid fa-truck text-2xl opacity-75"></i>
+          </div>
+        </div>
+
+        <div id="rekap-container" class="space-y-4"></div>
       </div>
+
     </section>
 
     <!-- FORM -->
@@ -286,7 +360,8 @@
     let masterData = null;
     let laporanData = [];
     let fotoBase64List = [];
-    let expandedKategori = {}; // untuk expand/collapse sub kategori di tabel
+    let expandedKategori = {}; // key: unit + '|' + kategori
+    let currentDashTab = 'detail';
 
     const LAST_INPUT_KEY = 'laporan_last_input_v1';
 
@@ -356,7 +431,12 @@
       updateClock();
       setInterval(updateClock, 1000);
 
+      const todayStr = getTodayGMT8();
+      document.getElementById('filter-date-start').value = todayStr;
+      document.getElementById('filter-date-end').value = todayStr;
+
       switchTab('dashboard');
+      switchDashTab('detail');
       await fetchMaster();
       await loadLaporan();
       restoreLastInput();
@@ -366,6 +446,20 @@
       document.getElementById('view-dashboard').classList.toggle('hidden', tab !== 'dashboard');
       document.getElementById('view-form').classList.toggle('hidden', tab !== 'form');
       document.getElementById('fab-btn').style.display = tab === 'form' ? 'none' : 'flex';
+    }
+
+    function switchDashTab(tab) {
+      currentDashTab = tab;
+      document.getElementById('dash-view-detail').classList.toggle('hidden', tab !== 'detail');
+      document.getElementById('dash-view-rekap').classList.toggle('hidden', tab !== 'rekap');
+      document.getElementById('dash-tab-detail').className = tab === 'detail'
+        ? 'flex-1 px-3 py-2 text-xs font-bold bg-[#2980B9] text-white bauhaus-btn'
+        : 'flex-1 px-3 py-2 text-xs font-bold bg-white text-black bauhaus-btn';
+      document.getElementById('dash-tab-rekap').className = tab === 'rekap'
+        ? 'flex-1 px-3 py-2 text-xs font-bold bg-[#2980B9] text-white bauhaus-btn'
+        : 'flex-1 px-3 py-2 text-xs font-bold bg-white text-black bauhaus-btn';
+      if (tab === 'rekap') renderRekap();
+      if (tab === 'detail') renderDashboard();
     }
 
     async function fetchMaster() {
@@ -378,7 +472,9 @@
         masterData = json.data;
         populateStaticDropdowns();
         populateFilterUnits();
-        populateFilterKat();
+        populateFilterKatSub();
+        populateRekapUnits();
+        populateRekapKat();
       } catch (e) {
         console.error(e);
         Swal.fire({ icon: 'error', title: 'Gagal Memuat Master', text: e.message });
@@ -396,7 +492,7 @@
         (masterData.units || []).map(u => `<option value="${u}">${u}</option>`).join('');
     }
 
-    // ============ FILTER DASHBOARD (Unit & Kategori) ============
+    // ============ FILTER DASHBOARD DETAIL ============
     function populateFilterUnits() {
       const unitFilter = document.getElementById('filter-unit');
       const prev = unitFilter.value;
@@ -405,32 +501,88 @@
         if (u.toLowerCase().includes('patroli')) uniqueGroups.add('Patroli');
         else uniqueGroups.add(u);
       });
-      unitFilter.innerHTML = '<option value="">Semua Unit</option>' +
+      unitFilter.innerHTML = '<option value="">Semua</option>' +
         Array.from(uniqueGroups).map(u => `<option value="${u}">${u}</option>`).join('');
       if (prev) unitFilter.value = prev;
     }
 
     function onFilterUnitChange() {
-      populateFilterKat();
-      renderRekap();
+      populateFilterKatSub();
+      renderDashboard();
     }
 
-    function populateFilterKat() {
+    function populateFilterKatSub() {
       const unitFilter = document.getElementById('filter-unit').value;
       const katFilter = document.getElementById('filter-kategori');
-      const prevKat = katFilter.value;
+      const subFilter = document.getElementById('filter-subkategori');
 
       const katList = [];
+      const subMap = {};
+
       const unitsToScan = unitFilter
         ? (masterData.units || []).filter(u => unitFilter === 'Patroli' ? u.toLowerCase().includes('patroli') : u === unitFilter)
         : (masterData.units || []);
 
       unitsToScan.forEach(u => {
         (masterData.kategori[u] || []).forEach(k => { if (!katList.includes(k)) katList.push(k); });
+        const sm = masterData.subKategori[u] || {};
+        Object.keys(sm).forEach(k => {
+          if (!subMap[k]) subMap[k] = new Set();
+          sm[k].forEach(s => subMap[k].add(s));
+        });
       });
 
-      katFilter.innerHTML = '<option value="">Semua Kategori</option>' + katList.map(k => `<option value="${k}">${k}</option>`).join('');
+      const prevKat = katFilter.value;
+      const prevSub = subFilter.value;
+
+      katFilter.innerHTML = '<option value="">Semua</option>' + katList.map(k => `<option value="${k}">${k}</option>`).join('');
+
+      const selectedKat = prevKat && katList.includes(prevKat) ? prevKat : '';
+      let subList = [];
+      if (selectedKat) {
+        subList = subMap[selectedKat] ? Array.from(subMap[selectedKat]).sort() : [];
+      } else {
+        const allSubs = new Set();
+        Object.values(subMap).forEach(st => st.forEach(s => allSubs.add(s)));
+        subList = Array.from(allSubs).sort();
+      }
+
+      subFilter.innerHTML = '<option value="">Semua</option>' + subList.map(s => `<option value="${s}">${s}</option>`).join('');
+
       if (prevKat && katList.includes(prevKat)) katFilter.value = prevKat;
+      if (prevSub && subList.includes(prevSub)) subFilter.value = prevSub;
+    }
+
+    // ============ FILTER REKAP ============
+    function populateRekapUnits() {
+      const sel = document.getElementById('rekap-unit');
+      const prev = sel.value;
+      const uniqueGroups = new Set();
+      (masterData.units || []).forEach(u => {
+        if (u.toLowerCase().includes('patroli')) uniqueGroups.add('Patroli');
+        else uniqueGroups.add(u);
+      });
+      sel.innerHTML = '<option value="">Semua Unit (Per Blok)</option>' +
+        Array.from(uniqueGroups).map(u => `<option value="${u}">${u}</option>`).join('');
+      if (prev) sel.value = prev;
+    }
+
+    function populateRekapKat() {
+      const unitSel = document.getElementById('rekap-unit').value;
+      const katSel = document.getElementById('rekap-kategori');
+      const prev = katSel.value;
+
+      const katList = [];
+      const unitsToScan = unitSel
+        ? (masterData.units || []).filter(u => unitSel === 'Patroli' ? u.toLowerCase().includes('patroli') : u === unitSel)
+        : (masterData.units || []);
+
+      unitsToScan.forEach(u => {
+        (masterData.kategori[u] || []).forEach(k => { if (!katList.includes(k)) katList.push(k); });
+      });
+
+      katSel.innerHTML = '<option value="">Semua Kategori</option>' + katList.map(k => `<option value="${k}">${k}</option>`).join('');
+      if (prev && katList.includes(prev)) katSel.value = prev;
     }
 
     // ============ FORM LOGIC ============
@@ -519,7 +671,8 @@
         await fetchMaster();
         if (['nama', 'kategori'].includes(field)) onUnitChange();
         if (field === 'subKategori') onKategoriChange();
-        populateFilterKat();
+        populateFilterKatSub();
+        populateRekapKat();
         Swal.fire('Berhasil', 'Data ditambahkan', 'success');
       } else Swal.fire('Gagal', result.message, 'error');
     }
@@ -553,7 +706,8 @@
         await fetchMaster();
         if (['nama', 'kategori'].includes(field)) onUnitChange();
         if (field === 'subKategori') onKategoriChange();
-        populateFilterKat();
+        populateFilterKatSub();
+        populateRekapKat();
         Swal.fire('Berhasil', 'Data diubah', 'success');
       } else Swal.fire('Gagal', result.message, 'error');
     }
@@ -661,19 +815,26 @@
       restoreLastInput();
     }
 
-    // ============ DASHBOARD REKAP ============
+    // ============ LOAD DATA ============
     async function loadLaporan() {
       try {
         const res = await fetch(`${API_URL}?action=list`);
         const json = await res.json();
         laporanData = json.success ? (json.data || []) : [];
         populateFilterTahun();
-        renderRekap();
-      } catch (e) { console.error(e); laporanData = []; populateFilterTahun(); renderRekap(); }
+        renderDashboard();
+        if (currentDashTab === 'rekap') renderRekap();
+      } catch (e) {
+        console.error(e);
+        laporanData = [];
+        populateFilterTahun();
+        renderDashboard();
+        if (currentDashTab === 'rekap') renderRekap();
+      }
     }
 
     function populateFilterTahun() {
-      const sel = document.getElementById('filter-tahun');
+      const sel = document.getElementById('rekap-tahun');
       const prev = sel.value;
       const years = new Set();
       laporanData.forEach(item => {
@@ -686,75 +847,157 @@
       if (prev && sorted.includes(prev)) sel.value = prev;
     }
 
+    // ============ DASHBOARD DETAIL (TAMPILAN LAMA) ============
     function resetFilter() {
+      const todayStr = getTodayGMT8();
+      document.getElementById('filter-date-start').value = todayStr;
+      document.getElementById('filter-date-end').value = todayStr;
       document.getElementById('filter-unit').value = '';
       document.getElementById('filter-kategori').value = '';
-      populateFilterKat();
-      const selTahun = document.getElementById('filter-tahun');
+      document.getElementById('filter-subkategori').value = '';
+      populateFilterKatSub();
+      renderDashboard();
+    }
+
+    function toThumbUrl(url) {
+      if (!url) return '';
+      const m = url.match(/[-\w]{25,}/);
+      if (m) return `https://drive.google.com/thumbnail?id=${m[0]}&sz=w400`;
+      return url;
+    }
+
+    function renderDashboard() {
+      const dateStart = document.getElementById('filter-date-start').value;
+      const dateEnd = document.getElementById('filter-date-end').value;
+      const unitFilter = document.getElementById('filter-unit').value;
+      const katFilter = document.getElementById('filter-kategori').value;
+      const subFilter = document.getElementById('filter-subkategori').value;
+
+      populateFilterKatSub();
+
+      let filtered = laporanData.filter(item => {
+        const matchStart = !dateStart || item.tanggal >= dateStart;
+        const matchEnd = !dateEnd || item.tanggal <= dateEnd;
+
+        let matchUnit = true;
+        if (unitFilter) {
+          if (unitFilter === 'Patroli') matchUnit = (item.unit || '').toLowerCase().includes('patroli');
+          else matchUnit = item.unit === unitFilter;
+        }
+
+        const matchKat = !katFilter || (item.kategori && item.kategori.split(',').map(s => s.trim()).includes(katFilter));
+        const matchSub = !subFilter || (item.subKategori && item.subKategori.split(',').map(s => s.trim()).includes(subFilter));
+        return matchStart && matchEnd && matchUnit && matchKat && matchSub;
+      });
+
+      document.getElementById('stat-total').innerText = filtered.length;
+      const today = getTodayGMT8();
+      document.getElementById('stat-today').innerText = filtered.filter(f => f.tanggal === today).length;
+
+      const list = document.getElementById('laporan-list');
+      list.innerHTML = '';
+      if (filtered.length === 0) {
+        list.innerHTML = '<div class="col-span-full text-center text-gray-500 py-8 font-bold text-sm uppercase border-2 border-dashed border-black bg-white p-4">Belum ada laporan.</div>';
+        return;
+      }
+
+      filtered.slice().reverse().forEach(item => {
+        const fotoUrls = [item.foto1, item.foto2].filter(Boolean);
+        const fotoHtml = fotoUrls.map(url => {
+          const thumb = toThumbUrl(url);
+          return `<a href="${url}" target="_blank"><img src="${thumb}" onerror="this.src='https://via.placeholder.com/150?text=Foto'" class="w-14 h-14 object-cover border-2 border-black shadow-[2px_2px_0px_0px_#1A1A1A]"></a>`;
+        }).join('');
+        list.innerHTML += `
+          <div class="bg-white border-2 border-black shadow-[3px_3px_0px_0px_#1A1A1A] p-3 border-l-8 border-l-[#2980B9]">
+            <div class="flex justify-between items-start mb-1.5">
+              <span class="bg-[#F4D03F] text-black text-xs font-bold px-2 py-0.5 border border-black">${item.unit}</span>
+              <span class="text-xs font-bold text-gray-700">${item.tanggal} • ${item.shift}</span>
+            </div>
+            <h4 class="font-bold text-sm text-gray-900 uppercase">${item.kategori || '-'}</h4>
+            <p class="text-xs font-semibold text-[#2980B9] mb-1">${item.subKategori || ''}</p>
+            <p class="text-sm text-gray-700 mb-0.5"><i class="fa-solid fa-user mr-1 text-gray-500"></i> ${item.nama || '-'}</p>
+            <p class="text-sm text-gray-700 mb-1"><i class="fa-solid fa-location-dot mr-1 text-gray-500"></i> ${item.lokasi} (${item.lajur}) • STA: ${item.sta}</p>
+            
+            <div class="grid grid-cols-3 gap-1 my-1.5 bg-[#F4F1EA] p-1.5 border border-black text-[11px] font-semibold">
+              <div><span class="block text-[9px] uppercase text-gray-500">Terima</span>${item.waktuTerima || '-'}</div>
+              <div><span class="block text-[9px] uppercase text-gray-500">Tiba</span>${item.waktuTiba || '-'}</div>
+              <div><span class="block text-[9px] uppercase text-gray-500">Selesai</span>${item.waktuSelesai || '-'}</div>
+            </div>
+
+            <div class="mb-1.5">
+              <span class="inline-block bg-[#1A1A1A] text-[#F4D03F] text-xs font-bold px-2 py-1 border border-black">
+                <i class="fa-regular fa-clock mr-1"></i> DURASI: ${item.durasiTeks || '-'}
+              </span>
+            </div>
+
+            <p class="text-sm text-gray-800 mt-1.5 bg-[#F4F1EA] p-2 border border-black">${item.keterangan}</p>
+            ${fotoHtml ? `<div class="flex space-x-2 mt-2">${fotoHtml}</div>` : ''}
+          </div>`;
+      });
+    }
+
+    // ============ DASHBOARD REKAP TABEL (PER UNIT) ============
+    function resetRekapFilter() {
+      document.getElementById('rekap-unit').value = '';
+      populateRekapKat();
+      document.getElementById('rekap-kategori').value = '';
+      const selTahun = document.getElementById('rekap-tahun');
       if (selTahun.options.length > 0) selTahun.value = selTahun.options[0].value;
-      document.getElementById('filter-periode').value = 'bulanan';
+      document.getElementById('rekap-periode').value = 'bulanan';
       expandedKategori = {};
       renderRekap();
     }
 
     function parseBulan(tgl) {
-      // tgl format yyyy-mm-dd
-      return tgl ? Number(tgl.substring(5, 7)) : 0; // 1-12
+      return tgl ? Number(tgl.substring(5, 7)) : 0;
     }
 
-    function toggleKategori(kat) {
-      expandedKategori[kat] = !expandedKategori[kat];
+    function toggleRekapKategori(unitGroup, kat) {
+      const key = unitGroup + '|' + kat;
+      expandedKategori[key] = !expandedKategori[key];
       renderRekap();
     }
 
-    function renderRekap() {
-      const tahun = document.getElementById('filter-tahun').value || getTodayGMT8().substring(0, 4);
-      const periode = document.getElementById('filter-periode').value || 'bulanan';
-      const unitFilter = document.getElementById('filter-unit').value;
-      const katFilter = document.getElementById('filter-kategori').value;
+    function groupUnitLabel(unitName) {
+      const u = (unitName || '').toLowerCase();
+      if (u.includes('patroli')) return 'Patroli';
+      if (u.includes('derek')) return 'Derek';
+      if (u.includes('rescue')) return 'Rescue';
+      if (u.includes('ambulance') || u.includes('medis')) return 'Ambulance';
+      if (u.includes('humas')) return 'Humas';
+      return unitName || 'Lainnya';
+    }
 
-      // Filter data sesuai tahun, unit, kategori
-      const dataFiltered = laporanData.filter(item => {
+    function renderRekap() {
+      const tahun = document.getElementById('rekap-tahun').value || getTodayGMT8().substring(0, 4);
+      const periode = document.getElementById('rekap-periode').value || 'bulanan';
+      const unitFilter = document.getElementById('rekap-unit').value;
+      const katFilter = document.getElementById('rekap-kategori').value;
+
+      // Data tersaring tahun & unit (kategori disaring per blok)
+      const dataTahunUnit = laporanData.filter(item => {
         if (!item.tanggal || !item.tanggal.startsWith(tahun)) return false;
         if (unitFilter) {
           if (unitFilter === 'Patroli') {
             if (!(item.unit || '').toLowerCase().includes('patroli')) return false;
-          } else if (item.unit !== unitFilter) return false;
+          } else if (groupUnitLabel(item.unit) !== unitFilter) {
+            return false;
+          }
         }
-        if (katFilter && !(item.kategori || '').split(',').map(s => s.trim()).includes(katFilter)) return false;
         return true;
       });
 
-      // Kumpulkan semua kategori & sub kategori yang relevan (dari master + data)
-      const katList = [];
-      const subMap = {};
-      const unitsToScan = unitFilter
-        ? (masterData.units || []).filter(u => unitFilter === 'Patroli' ? u.toLowerCase().includes('patroli') : u === unitFilter)
-        : (masterData.units || []);
+      // Tentukan grup unit yang akan ditampilkan
+      let unitGroups = [];
+      if (unitFilter) {
+        unitGroups = [unitFilter];
+      } else {
+        const setG = new Set();
+        (masterData.units || []).forEach(u => setG.add(groupUnitLabel(u)));
+        dataTahunUnit.forEach(it => setG.add(groupUnitLabel(it.unit)));
+        unitGroups = Array.from(setG);
+      }
 
-      unitsToScan.forEach(u => {
-        (masterData.kategori[u] || []).forEach(k => { if (!katList.includes(k)) katList.push(k); });
-        const sm = masterData.subKategori[u] || {};
-        Object.keys(sm).forEach(k => {
-          if (!subMap[k]) subMap[k] = new Set();
-          sm[k].forEach(s => subMap[k].add(s));
-        });
-      });
-
-      // Tambahkan kategori/sub dari data aktual
-      dataFiltered.forEach(item => {
-        (item.kategori || '').split(',').map(s => s.trim()).filter(Boolean).forEach(k => {
-          if (!katList.includes(k)) katList.push(k);
-          if (!subMap[k]) subMap[k] = new Set();
-        });
-        const kats = (item.kategori || '').split(',').map(s => s.trim()).filter(Boolean);
-        const subs = (item.subKategori || '').split(',').map(s => s.trim()).filter(Boolean);
-        kats.forEach(k => subs.forEach(s => subMap[k].add(s)));
-      });
-
-      const filteredKatList = katFilter ? katList.filter(k => k === katFilter) : katList;
-
-      // Header kolom
       let columns = [];
       if (periode === 'bulanan') {
         columns = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
@@ -762,97 +1005,143 @@
         columns = ['Total'];
       }
 
-      // Hitung matriks: untuk tiap kategori & sub kategori -> array jumlah per periode
-      const kategoriMatrix = {};
-      filteredKatList.forEach(k => {
-        kategoriMatrix[k] = { total: new Array(columns.length).fill(0), subs: {} };
-      });
+      let grandTotalAll = 0;
+      let htmlAll = '';
 
-      dataFiltered.forEach(item => {
-        const kats = (item.kategori || '').split(',').map(s => s.trim()).filter(Boolean);
-        const subs = (item.subKategori || '').split(',').map(s => s.trim()).filter(Boolean);
-        let colIdx = 0;
-        if (periode === 'bulanan') {
-          const bln = parseBulan(item.tanggal);
-          colIdx = bln - 1;
-          if (colIdx < 0) colIdx = 0;
-        }
+      unitGroups.forEach(ug => {
+        // Unit asli yang termasuk grup ini
+        const realUnits = (masterData.units || []).filter(u => groupUnitLabel(u) === ug);
 
-        kats.forEach(k => {
-          if (!kategoriMatrix[k]) return;
-          kategoriMatrix[k].total[colIdx]++;
-          if (subs.length === 0) subs.push('-');
-          subs.forEach(s => {
-            if (!kategoriMatrix[k].subs[s]) kategoriMatrix[k].subs[s] = new Array(columns.length).fill(0);
-            kategoriMatrix[k].subs[s][colIdx]++;
+        // Data milik grup unit ini
+        const dataUnit = dataTahunUnit.filter(it => groupUnitLabel(it.unit) === ug);
+
+        // Daftar kategori untuk grup unit ini (dari master + data)
+        const katList = [];
+        realUnits.forEach(u => {
+          (masterData.kategori[u] || []).forEach(k => { if (!katList.includes(k)) katList.push(k); });
+        });
+        dataUnit.forEach(it => {
+          (it.kategori || '').split(',').map(s => s.trim()).filter(Boolean).forEach(k => {
+            if (!katList.includes(k)) katList.push(k);
           });
         });
-      });
 
-      // Total keseluruhan
-      let grandTotal = 0;
-      let grandCols = new Array(columns.length).fill(0);
-      Object.values(kategoriMatrix).forEach(m => {
-        m.total.forEach((v, i) => { grandTotal += v; grandCols[i] += v; });
-      });
+        const filteredKat = katFilter ? katList.filter(k => k === katFilter) : katList;
 
-      document.getElementById('stat-total').innerText = grandTotal;
-      document.getElementById('stat-kategori').innerText = filteredKatList.length;
-
-      // Bangun tabel HTML
-      let html = `<table class="rekap-table w-full border-collapse">
-        <thead>
-          <tr>
-            <th class="text-left">Kategori / Sub Kategori</th>
-            ${columns.map(c => `<th class="text-center">${c}</th>`).join('')}
-            <th class="text-center">Total</th>
-          </tr>
-        </thead>
-        <tbody>`;
-
-      if (filteredKatList.length === 0) {
-        html += `<tr><td colspan="${columns.length + 2}" class="text-center text-gray-500 py-6">Belum ada data pada filter ini.</td></tr>`;
-      } else {
-        filteredKatList.forEach(k => {
-          const m = kategoriMatrix[k];
-          const rowTotal = m.total.reduce((a, b) => a + b, 0);
-          const isExp = !!expandedKategori[k];
-          html += `<tr class="kat-row" onclick="toggleKategori('${k.replace(/'/g, "\\'")}')">
-            <td class="text-left">
-              <span class="mr-1">${isExp ? '▼' : '▶'}</span>${k}
-            </td>
-            ${m.total.map(v => `<td class="text-center">${v || '-'}</td>`).join('')}
-            <td class="text-center font-bold">${rowTotal}</td>
-          </tr>`;
-
-          if (isExp) {
-            const subKeys = Object.keys(m.subs).sort();
-            if (subKeys.length === 0) {
-              html += `<tr class="sub-row"><td class="text-left text-gray-500" colspan="${columns.length + 2}">Tidak ada sub kategori.</td></tr>`;
-            } else {
-              subKeys.forEach(s => {
-                const arr = m.subs[s];
-                const sTot = arr.reduce((a, b) => a + b, 0);
-                html += `<tr class="sub-row">
-                  <td class="text-left">↳ ${s}</td>
-                  ${arr.map(v => `<td class="text-center">${v || '-'}</td>`).join('')}
-                  <td class="text-center font-bold">${sTot}</td>
-                </tr>`;
-              });
-            }
-          }
+        // Bangun peta sub kategori dari master untuk unit grup ini
+        const masterSubMap = {};
+        realUnits.forEach(u => {
+          const sm = masterData.subKategori[u] || {};
+          Object.keys(sm).forEach(k => {
+            if (!masterSubMap[k]) masterSubMap[k] = new Set();
+            sm[k].forEach(s => masterSubMap[k].add(s));
+          });
         });
 
-        // Baris total keseluruhan
-        html += `<tr style="background:#1A1A1A;color:#F4D03F;font-weight:700;">
-          <td class="text-left">TOTAL KESELURUHAN</td>
-          ${grandCols.map(v => `<td class="text-center">${v || '-'}</td>`).join('')}
-          <td class="text-center">${grandTotal}</td>
-        </tr>`;
+        const matrix = {};
+        filteredKat.forEach(k => { matrix[k] = { total: new Array(columns.length).fill(0), subs: {} }; });
+
+        dataUnit.forEach(it => {
+          const kats = (it.kategori || '').split(',').map(s => s.trim()).filter(Boolean);
+          const subs = (it.subKategori || '').split(',').map(s => s.trim()).filter(Boolean);
+          let colIdx = 0;
+          if (periode === 'bulanan') {
+            const bln = parseBulan(it.tanggal);
+            colIdx = bln > 0 ? bln - 1 : 0;
+          }
+
+          kats.forEach(k => {
+            if (!matrix[k]) return;
+            matrix[k].total[colIdx]++;
+            if (subs.length === 0) subs.push('-');
+            subs.forEach(s => {
+              if (!matrix[k].subs[s]) matrix[k].subs[s] = new Array(columns.length).fill(0);
+              matrix[k].subs[s][colIdx]++;
+            });
+          });
+        });
+
+        // Hitung total grup
+        let groupTotal = 0;
+        let groupCols = new Array(columns.length).fill(0);
+        Object.values(matrix).forEach(m => {
+          m.total.forEach((v, i) => { groupTotal += v; groupCols[i] += v; });
+        });
+        grandTotalAll += groupTotal;
+
+        // Jika filter kategori aktif dan tidak ada di grup ini, skip blok
+        if (katFilter && filteredKat.length === 0) return;
+
+        let tableHtml = `
+          <div class="unit-block-title">${ug} <span class="font-normal text-[11px] opacity-80">(Total: ${groupTotal})</span></div>
+          <div class="overflow-x-auto">
+          <table class="rekap-table w-full border-collapse">
+            <thead>
+              <tr>
+                <th class="text-left">Kategori / Sub Kategori</th>
+                ${columns.map(c => `<th class="text-center">${c}</th>`).join('')}
+                <th class="text-center">Total</th>
+              </tr>
+            </thead>
+            <tbody>`;
+
+        if (filteredKat.length === 0) {
+          tableHtml += `<tr><td colspan="${columns.length + 2}" class="text-center text-gray-500 py-4">Belum ada kategori/data untuk unit ini.</td></tr>`;
+        } else {
+          filteredKat.forEach(k => {
+            const m = matrix[k];
+            const rowTotal = m.total.reduce((a, b) => a + b, 0);
+            const expKey = ug + '|' + k;
+            const isExp = !!expandedKategori[expKey];
+
+            tableHtml += `<tr class="kat-row" onclick="toggleRekapKategori('${ug.replace(/'/g, "\\'")}','${k.replace(/'/g, "\\'")}')">
+              <td class="text-left"><span class="mr-1">${isExp ? '▼' : '▶'}</span>${k}</td>
+              ${m.total.map(v => `<td class="text-center">${v || '-'}</td>`).join('')}
+              <td class="text-center font-bold">${rowTotal}</td>
+            </tr>`;
+
+            if (isExp) {
+              // Gabungkan sub kategori dari master & data untuk kategori ini
+              const allSubs = new Set();
+              if (masterSubMap[k]) masterSubMap[k].forEach(s => allSubs.add(s));
+              Object.keys(m.subs).forEach(s => allSubs.add(s));
+
+              const subKeys = Array.from(allSubs).sort();
+              if (subKeys.length === 0) {
+                tableHtml += `<tr class="sub-row"><td class="text-left text-gray-500" colspan="${columns.length + 2}">Tidak ada sub kategori.</td></tr>`;
+              } else {
+                subKeys.forEach(s => {
+                  const arr = m.subs[s] || new Array(columns.length).fill(0);
+                  const sTot = arr.reduce((a, b) => a + b, 0);
+                  tableHtml += `<tr class="sub-row">
+                    <td class="text-left">↳ ${s}</td>
+                    ${arr.map(v => `<td class="text-center">${v || '-'}</td>`).join('')}
+                    <td class="text-center font-bold">${sTot}</td>
+                  </tr>`;
+                });
+              }
+            }
+          });
+
+          tableHtml += `<tr style="background:#1A1A1A;color:#F4D03F;font-weight:700;">
+            <td class="text-left">TOTAL ${ug.toUpperCase()}</td>
+            ${groupCols.map(v => `<td class="text-center">${v || '-'}</td>`).join('')}
+            <td class="text-center">${groupTotal}</td>
+          </tr>`;
+        }
+
+        tableHtml += `</tbody></table></div>`;
+        htmlAll += tableHtml;
+      });
+
+      document.getElementById('rekap-stat-total').innerText = grandTotalAll;
+      document.getElementById('rekap-stat-unit').innerText = unitGroups.length;
+
+      if (!htmlAll) {
+        htmlAll = '<div class="bg-white border-2 border-dashed border-black p-6 text-center text-gray-500 font-bold text-sm uppercase">Belum ada data untuk rekap ini.</div>';
       }
 
-      html += `</tbody></table>`;
-      document.getElementById('rekap-table-container').innerHTML = html;
+      document.getElementById('rekap-container').innerHTML = htmlAll;
     }
   </script>
 </body>
