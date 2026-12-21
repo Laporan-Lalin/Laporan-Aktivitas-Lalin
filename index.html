@@ -42,7 +42,6 @@
   <!-- HEADER COMPACT: JUDUL KECIL DI HP, JAM & TANGGAL 1 BARIS -->
   <header class="bg-[#1A1A1A] text-white sticky top-0 z-40 border-b-4 border-[#F4D03F] shadow-md">
     <div class="max-w-6xl mx-auto px-3 py-2 flex flex-col items-center text-center">
-      <!-- Judul: lebih kecil di HP (text-[10px]), normal di desktop -->
       <div class="flex items-center space-x-1.5 mb-1">
         <div class="w-5 h-5 bg-[#E74C3C] flex items-center justify-center border border-white flex-shrink-0">
           <i class="fa-solid fa-road text-white text-[9px]"></i>
@@ -51,7 +50,6 @@
           Laporan Aktivitas Layanan Lalu Lintas Jalan Tol
         </h1>
       </div>
-      <!-- Jam & Tanggal 1 BARIS seperti desktop -->
       <div class="flex items-center justify-center gap-2 md:gap-4">
         <div class="clock-font text-[#F4D03F] text-xs md:text-xl font-bold" id="digital-clock">00:00:00</div>
         <span class="text-gray-600 text-xs">|</span>
@@ -68,7 +66,6 @@
 
     <!-- DASHBOARD -->
     <section id="view-dashboard" class="hidden">
-      <!-- STATISTIK: 2 KOTAK BERDAMPINGAN -->
       <div class="grid grid-cols-2 gap-2.5 mb-3">
         <div class="bg-[#2980B9] text-white p-3 border-2 border-black shadow-[3px_3px_0px_0px_#1A1A1A] flex items-center justify-between">
           <div>
@@ -86,7 +83,6 @@
         </div>
       </div>
 
-      <!-- FILTER BERDAMPINGAN -->
       <div class="bg-white p-3 border-2 border-black shadow-[3px_3px_0px_0px_#1A1A1A] mb-3">
         <div class="grid grid-cols-2 gap-2 mb-2">
           <div>
@@ -124,7 +120,6 @@
         </div>
       </div>
 
-      <!-- DAFTAR LAPORAN -->
       <div id="laporan-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
     </section>
 
@@ -137,8 +132,6 @@
         </div>
 
         <form id="laporanForm" onsubmit="submitForm(event)" class="space-y-4">
-
-          <!-- A. INFORMASI UMUM -->
           <div>
             <div class="section-header mb-2">A. Informasi Umum</div>
             <div class="grid grid-cols-2 gap-2.5">
@@ -193,11 +186,9 @@
             </div>
           </div>
 
-          <!-- B. URAIAN AKTIVITAS -->
           <div>
             <div class="section-header mb-2">B. Uraian Aktivitas</div>
             <div class="grid grid-cols-2 gap-2.5">
-              <!-- 3 WAKTU -->
               <div>
                 <label class="block text-[11px] font-bold uppercase mb-1">Waktu Terima Info</label>
                 <input type="time" id="waktuTerima" required class="w-full">
@@ -211,7 +202,6 @@
                 <input type="time" id="waktuSelesai" required class="w-full">
               </div>
 
-              <!-- KATEGORI -->
               <div class="col-span-2 md:col-span-1">
                 <label class="block text-[11px] font-bold uppercase mb-1">Kategori</label>
                 <div class="flex gap-1">
@@ -247,7 +237,6 @@
             </div>
           </div>
 
-          <!-- C. KHUSUS DEREK (TANPA WAKTU TIBA & SELESAI) -->
           <div id="derek-section" class="hidden">
             <div class="section-header mb-2" style="background:#E74C3C; color:#FFF;">C. Khusus Unit Derek</div>
             <div class="grid grid-cols-2 gap-2.5">
@@ -269,7 +258,6 @@
             </div>
           </div>
 
-          <!-- TOMBOL SUBMIT -->
           <div class="flex justify-end gap-2 pt-2 border-t-2 border-black">
             <button type="reset" onclick="resetForm()" class="px-4 py-2 text-xs font-bold bg-gray-200 bauhaus-btn">RESET</button>
             <button type="submit" id="submitBtn" class="px-6 py-2 text-xs font-bold bg-[#2980B9] text-white bauhaus-btn">
@@ -281,7 +269,6 @@
     </section>
   </main>
 
-  <!-- FLOATING BUTTON -->
   <button onclick="switchTab('form')" id="fab-btn" class="fab rounded-full flex items-center justify-center text-2xl font-bold" title="Isi Laporan">
     <i class="fa-solid fa-plus"></i>
   </button>
@@ -292,6 +279,68 @@
     let laporanData = [];
     let fotoBase64List = [];
 
+    // ============ PENYIMPANAN SEMENTARA PILIHAN TERAKHIR ============
+    const LAST_INPUT_KEY = 'laporan_last_input_v1';
+
+    function saveLastInput(payload) {
+      try {
+        const data = {
+          tanggal: payload.tanggal || '',
+          shift: payload.shift || '',
+          unit: payload.unit || '',
+          nama: payload.nama || []
+        };
+        localStorage.setItem(LAST_INPUT_KEY, JSON.stringify(data));
+      } catch (e) {
+        console.warn('Gagal menyimpan input terakhir:', e);
+      }
+    }
+
+    function getLastInput() {
+      try {
+        const raw = localStorage.getItem(LAST_INPUT_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function restoreLastInput() {
+      const last = getLastInput();
+      const todayStr = getTodayGMT8();
+
+      // Tanggal: pakai terakhir jika ada, jika tidak hari ini (GMT+8)
+      document.getElementById('tanggal').value = (last && last.tanggal) ? last.tanggal : todayStr;
+
+      // Shift
+      document.getElementById('shift').value = (last && last.shift) ? last.shift : '';
+
+      // Unit
+      const unitSelect = document.getElementById('unit');
+      const lastUnit = (last && last.unit) ? last.unit : '';
+      if (lastUnit && Array.from(unitSelect.options).some(o => o.value === lastUnit)) {
+        unitSelect.value = lastUnit;
+      } else {
+        unitSelect.value = '';
+      }
+
+      // Bangun ulang pilihan Nama sesuai Unit terpilih
+      if (unitSelect.value) {
+        onUnitChange();
+        const namaArr = (last && Array.isArray(last.nama)) ? last.nama : [];
+        if (unitSelect.value.toLowerCase().includes('patroli')) {
+          const n1 = document.getElementById('nama1');
+          const n2 = document.getElementById('nama2');
+          if (n1 && namaArr[0] && Array.from(n1.options).some(o => o.value === namaArr[0])) n1.value = namaArr[0];
+          if (n2 && namaArr[1] && Array.from(n2.options).some(o => o.value === namaArr[1])) n2.value = namaArr[1];
+        } else {
+          const n = document.getElementById('nama');
+          if (n && namaArr[0] && Array.from(n.options).some(o => o.value === namaArr[0])) n.value = namaArr[0];
+        }
+      }
+    }
+
+    // ============ JAM & TANGGAL GMT+8 ============
     function getTodayGMT8() {
       const now = new Date();
       const utc = now.getTime() + (now.getTimezoneOffset() * 60000);
@@ -318,13 +367,13 @@
       setInterval(updateClock, 1000);
 
       const todayStr = getTodayGMT8();
-      document.getElementById('tanggal').value = todayStr;
       document.getElementById('filter-date-start').value = todayStr;
       document.getElementById('filter-date-end').value = todayStr;
 
       switchTab('dashboard');
       await fetchMaster();
       await loadLaporan();
+      restoreLastInput(); // isi otomatis Tanggal, Shift, Unit, Nama terakhir
     };
 
     function switchTab(tab) {
@@ -423,7 +472,6 @@
       if (prevSub && subList.includes(prevSub)) subFilter.value = prevSub;
     }
 
-    // ============ FORM LOGIC ============
     function onUnitChange() {
       const unit = document.getElementById('unit').value;
       const namaContainer = document.getElementById('nama-container');
@@ -480,7 +528,6 @@
       });
     }
 
-    // ============ TAMBAH / EDIT MASTER ============
     async function postAction(payload) {
       const res = await fetch(API_URL, {
         method: 'POST',
@@ -549,7 +596,6 @@
       } else Swal.fire('Gagal', result.message, 'error');
     }
 
-    // ============ FOTO ============
     function handleFoto(input) {
       const files = Array.from(input.files).slice(0, 2);
       fotoBase64List = [];
@@ -576,7 +622,6 @@
       });
     }
 
-    // ============ SUBMIT ============
     async function submitForm(e) {
       e.preventDefault();
       const btn = document.getElementById('submitBtn');
@@ -620,6 +665,7 @@
       try {
         const result = await postAction({ action: 'submit', payload });
         if (result.success) {
+          saveLastInput(payload);
           Swal.fire('Berhasil!', `Laporan disimpan. Durasi: ${result.durasi || '-'}`, 'success');
           resetForm();
           switchTab('dashboard');
@@ -635,15 +681,26 @@
 
     function resetForm() {
       document.getElementById('laporanForm').reset();
-      document.getElementById('tanggal').value = getTodayGMT8();
       document.getElementById('foto-preview').innerHTML = '';
       document.getElementById('fotoInput').value = '';
       document.getElementById('derek-section').classList.add('hidden');
       document.getElementById('subkategori-container').innerHTML = '<span class="text-sm text-gray-500 col-span-2">Pilih Kategori dulu</span>';
       fotoBase64List = [];
+
+      // Kosongkan field yang tidak disimpan (form baru)
+      document.getElementById('lokasi').value = '';
+      document.getElementById('lajur').value = '';
+      document.getElementById('sta').value = '';
+      document.getElementById('waktuTerima').value = '';
+      document.getElementById('waktuTiba').value = '';
+      document.getElementById('waktuSelesai').value = '';
+      document.getElementById('kategori').value = '';
+      document.getElementById('keterangan').value = '';
+
+      // Kembalikan Tanggal, Shift, Unit, Nama dari penyimpanan sementara
+      restoreLastInput();
     }
 
-    // ============ DASHBOARD ============
     async function loadLaporan() {
       try {
         const res = await fetch(`${API_URL}?action=list`);
@@ -723,14 +780,12 @@
             <p class="text-sm text-gray-700 mb-0.5"><i class="fa-solid fa-user mr-1 text-gray-500"></i> ${item.nama || '-'}</p>
             <p class="text-sm text-gray-700 mb-1"><i class="fa-solid fa-location-dot mr-1 text-gray-500"></i> ${item.lokasi} (${item.lajur}) • STA: ${item.sta}</p>
             
-            <!-- INFO WAKTU & DURASI -->
             <div class="grid grid-cols-3 gap-1 my-1.5 bg-[#F4F1EA] p-1.5 border border-black text-[11px] font-semibold">
               <div><span class="block text-[9px] uppercase text-gray-500">Terima</span>${item.waktuTerima || '-'}</div>
               <div><span class="block text-[9px] uppercase text-gray-500">Tiba</span>${item.waktuTiba || '-'}</div>
               <div><span class="block text-[9px] uppercase text-gray-500">Selesai</span>${item.waktuSelesai || '-'}</div>
             </div>
 
-            <!-- BADGE RESPONSE TIME / DURASI -->
             <div class="mb-1.5">
               <span class="inline-block bg-[#1A1A1A] text-[#F4D03F] text-xs font-bold px-2 py-1 border border-black">
                 <i class="fa-regular fa-clock mr-1"></i> DURASI: ${item.durasiTeks || '-'}
